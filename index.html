@@ -485,6 +485,8 @@
                   <!-- LearnoHub Slide Masks (Top-Right Elephant Sign + Bottom Socials Guard) -->
                   <div id="learnohub-elephant-mask" class="absolute top-[0.6%] right-[0.4%] w-[9.8%] h-[13.2%] bg-white rounded-tr-[6px] z-[12] pointer-events-none"></div>
                   <div id="learnohub-socials-mask" class="absolute bottom-0 left-0 right-0 h-[3.2%] bg-white z-[12] pointer-events-none"></div>
+                  <!-- Brief Transition Veil for Promo Cut-Out Segments -->
+                  <div id="skip-transition-veil" class="hidden absolute inset-0 bg-[#0b1322] z-[13] pointer-events-none"></div>
                 </div>
 
                 <!-- Transparent Click Shield + Top Edge Mask (Prevents YouTube native hover titles/menus/watermark) -->
@@ -799,9 +801,13 @@
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">Saved Lectures</label>
           <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" onclick="loadPresetInModal('pybOLaaEu_U')" class="w-full text-left px-2.5 py-2 rounded-[4px] border border-[#dce3ec] hover:border-[#0076be] hover:bg-[#f8fbff] text-xs transition flex items-center justify-between">
+              <span class="font-semibold text-slate-800 truncate">CHEM • Thermodynamics Ch-5 (Roshni Ma'am)</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#eaf4fc] text-[#0076be] font-bold shrink-0">Current • 2:26:08</span>
+            </button>
             <button type="button" onclick="loadPresetInModal('aL2geklWQdU')" class="w-full text-left px-2.5 py-2 rounded-[4px] border border-[#dce3ec] hover:border-[#0076be] hover:bg-[#f8fbff] text-xs transition flex items-center justify-between">
-              <span class="font-semibold text-slate-800 truncate">CHEM • Thermodynamics &amp; Enthalpy (Roshni Ma'am)</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#eaf4fc] text-[#0076be] font-bold shrink-0">Current</span>
+              <span class="font-medium text-slate-700 truncate">CHEM • Thermodynamics &amp; Enthalpy (Roshni Ma'am)</span>
+              <span class="text-[10px] text-slate-400 shrink-0">2:12:24</span>
             </button>
             <button type="button" onclick="loadPresetInModal('Rm918k-WM4U')" class="w-full text-left px-2.5 py-2 rounded-[4px] border border-[#dce3ec] hover:border-[#0076be] hover:bg-[#f8fbff] text-xs transition flex items-center justify-between">
               <span class="font-medium text-slate-700 truncate">CHEM • Chemical Thermodynamics (Munil Sir)</span>
@@ -816,7 +822,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Stream Source URL / ID</label>
-          <input type="text" id="custom-video-input" placeholder="e.g. aL2geklWQdU or https://youtu.be/..."
+          <input type="text" id="custom-video-input" placeholder="e.g. pybOLaaEu_U or https://youtu.be/..."
             class="w-full text-xs p-2.5 border border-slate-300 rounded-[4px] focus:ring-1 focus:ring-[#0076be] focus:border-[#0076be] focus:outline-none">
         </div>
 
@@ -880,14 +886,24 @@
 
   <!-- ================= PORTAL ENGINE ================= -->
   <script>
-    const STORAGE_KEY = 'narayana_ntsc_portal_v4';
+    const STORAGE_KEY = 'narayana_ntsc_portal_v5';
     const PROGRESS_STORAGE_KEY = 'narayana_video_progress_v1';
     const NOTES_STORAGE_KEY = 'narayana_lecture_notes_v1';
 
     const PRESET_LECTURES = {
+      pybOLaaEu_U: {
+        videoId: 'pybOLaaEu_U',
+        title: 'Class 11 | Chemical Thermodynamics — Enthalpy, First Law & Gases',
+        subject: 'CHEM',
+        faculty: "Roshni Ma'am",
+        crop: 'crop-learnohub',
+        maskLearnoHub: true,
+        duration: 8768,
+        defaultStart: 0
+      },
       aL2geklWQdU: {
         videoId: 'aL2geklWQdU',
-        title: 'Class 11 | Chemical Thermodynamics — Enthalpy, First Law & Gases',
+        title: 'Class 11 | Chemical Thermodynamics — Enthalpy & Reactions',
         subject: 'CHEM',
         faculty: "Roshni Ma'am",
         crop: 'crop-learnohub',
@@ -917,7 +933,29 @@
       }
     };
 
+    // Segments auto-cut cleanly from playback (e.g. 1-sec promo bumper at 2:10:36)
+    const PROMO_SKIPS = {
+      pybOLaaEu_U: [
+        { start: 7834.5, end: 7839.5 }
+      ]
+    };
+
     const VIDEO_CHAPTERS = {
+      pybOLaaEu_U: [
+        { time: 0, label: '0:00 — Introduction' },
+        { time: 415, label: '6:55 — System & Surroundings' },
+        { time: 502, label: '8:22 — Types of Systems' },
+        { time: 801, label: '13:21 — State vs Path Functions' },
+        { time: 961, label: '16:01 — Internal Energy (U)' },
+        { time: 1774, label: '29:34 — Pressure, Volume & Work' },
+        { time: 2377, label: '39:37 — Reversible vs Irreversible' },
+        { time: 3069, label: '51:09 — First Law Equation (ΔU = q + w)' },
+        { time: 3382, label: '56:22 — Enthalpy (H = U + PV)' },
+        { time: 3653, label: '1:00:53 — Enthalpy: New Formula (Gases)' },
+        { time: 3990, label: '1:06:30 — Extensive & Intensive Properties' },
+        { time: 4103, label: '1:08:23 — Heat Capacity & Specific Heat' },
+        { time: 7840, label: '2:10:40 — Late Section (Post-Cut)' }
+      ],
       aL2geklWQdU: [
         { time: 0, label: '0:00 — Introduction & Scope' },
         { time: 390, label: '6:30 — System & Surroundings' },
@@ -949,7 +987,7 @@
       ]
     };
 
-    const DEFAULT_STATE = { ...PRESET_LECTURES.aL2geklWQdU };
+    const DEFAULT_STATE = { ...PRESET_LECTURES.pybOLaaEu_U };
 
     let portalConfig = loadConfig();
     let activeNav = 'current-classes';
@@ -1091,7 +1129,7 @@
     function getActiveTopicChat() {
       const id = portalConfig.videoId;
       const t = (portalConfig.title || '').toLowerCase();
-      if (id === 'aL2geklWQdU' || portalConfig.maskLearnoHub) {
+      if (id === 'pybOLaaEu_U' || id === 'aL2geklWQdU' || portalConfig.maskLearnoHub) {
         return TOPIC_CHATS.learnohub_thermo;
       }
       if (id === 'Rm918k-WM4U' || t.includes('thermo') || t.includes('enthalpy') || t.includes('entropy')) {
@@ -1280,6 +1318,28 @@
       });
     }
 
+    let lastPromoSkipAt = 0;
+    function checkPromoSkips(currentSec) {
+      const segments = PROMO_SKIPS[portalConfig.videoId];
+      if (!segments || Date.now() - lastPromoSkipAt < 1800) return false;
+      for (const seg of segments) {
+        if (currentSec >= seg.start && currentSec < seg.end) {
+          lastPromoSkipAt = Date.now();
+          const veil = document.getElementById('skip-transition-veil');
+          if (veil) veil.classList.remove('hidden');
+          secretCurrentTime = Math.ceil(seg.end);
+          saveProgress(portalConfig.videoId, secretCurrentTime);
+          updateSecretPip();
+          sendIframeCommand('seekTo', [seg.end, true]);
+          setTimeout(() => {
+            if (veil) veil.classList.add('hidden');
+          }, 480);
+          return true;
+        }
+      }
+      return false;
+    }
+
     window.addEventListener('message', (event) => {
       if (typeof event.data !== 'string') return;
       try {
@@ -1289,8 +1349,10 @@
             secretTotalDuration = Math.floor(data.info.duration);
           }
           if (typeof data.info.currentTime === 'number') {
-            secretCurrentTime = Math.floor(data.info.currentTime);
-            updateSecretPip();
+            if (!checkPromoSkips(data.info.currentTime)) {
+              secretCurrentTime = Math.floor(data.info.currentTime);
+              updateSecretPip();
+            }
           }
           if (typeof data.info.playerState === 'number') {
             if (data.info.playerState === 1) {
@@ -1311,6 +1373,7 @@
       setInterval(() => {
         if (isPlaying && !isBreakActive && secretCurrentTime < secretTotalDuration) {
           secretCurrentTime += 1;
+          checkPromoSkips(secretCurrentTime);
           updateSecretPip();
           if (secretCurrentTime % 5 === 0) {
             saveProgress(portalConfig.videoId, secretCurrentTime);
@@ -1558,7 +1621,14 @@
           <div class="space-y-3 text-xs">
             <div class="border border-[#e6ebf1] rounded-[6px] p-3.5 flex items-center justify-between gap-3">
               <div>
-                <div class="font-bold text-slate-800 text-sm">Chemical Thermodynamics — Enthalpy, First Law &amp; Gases</div>
+                <div class="font-bold text-slate-800 text-sm">Chemical Thermodynamics — Ch 5 (New Syllabus)</div>
+                <div class="text-slate-500 mt-0.5">Chemistry • Roshni Ma'am • Duration: 2h 26m</div>
+              </div>
+              <button onclick="switchLectureById('pybOLaaEu_U')" class="px-3 py-1.5 bg-[#eaf4fc] text-[#0076be] font-semibold rounded-[4px] hover:bg-[#d8ecfa]">Watch</button>
+            </div>
+            <div class="border border-[#e6ebf1] rounded-[6px] p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-slate-800 text-sm">Chemical Thermodynamics — Enthalpy &amp; Reactions</div>
                 <div class="text-slate-500 mt-0.5">Chemistry • Roshni Ma'am • Duration: 2h 12m</div>
               </div>
               <button onclick="switchLectureById('aL2geklWQdU')" class="px-3 py-1.5 bg-[#eaf4fc] text-[#0076be] font-semibold rounded-[4px] hover:bg-[#d8ecfa]">Watch</button>
