@@ -1720,9 +1720,10 @@
     // Auto-enter fullscreen video on open & whenever returning from another website or app
     let lastFullscreenExitAt = 0;
     let needsGestureOSFs = true;
+    let leftTabOrApp = false;
 
     function restoreVideoFullscreenOnReturn() {
-      if (userExitedFullscreen || activeNav !== 'current-classes') return;
+      if (activeNav !== 'current-classes') return;
       const modal = document.getElementById('injector-modal');
       if (modal && !modal.classList.contains('hidden')) return;
       enterVideoFullscreen();
@@ -1759,14 +1760,33 @@
       document.addEventListener('click', promoteOnGesture, { capture: true });
       document.addEventListener('keydown', promoteOnGesture, { capture: true });
 
-      // When user switches back from another browser tab or external app
+      // Mark when user switches away to another tab or external app
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          restoreVideoFullscreenOnReturn();
+        if (document.visibilityState === 'hidden') {
+          leftTabOrApp = true;
+        } else if (document.visibilityState === 'visible') {
+          if (leftTabOrApp || !userExitedFullscreen) {
+            leftTabOrApp = false;
+            userExitedFullscreen = false;
+            restoreVideoFullscreenOnReturn();
+          }
         }
       });
+
+      window.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (!document.hasFocus() || document.visibilityState === 'hidden') {
+            leftTabOrApp = true;
+          }
+        }, 50);
+      });
+
       window.addEventListener('focus', () => {
-        restoreVideoFullscreenOnReturn();
+        if (leftTabOrApp || !userExitedFullscreen) {
+          leftTabOrApp = false;
+          userExitedFullscreen = false;
+          restoreVideoFullscreenOnReturn();
+        }
       });
     }
 
@@ -1793,12 +1813,13 @@
         bar.classList.remove('opacity-0');
         if (!document.fullscreenElement) {
           lastFullscreenExitAt = Date.now();
-          // Only treat as explicit exit if tab/window is currently focused (user hit Esc);
-          // if user alt-tabbed away, keep player-cinema-fs & auto-restore on return!
-          if (!isExitingFullscreenProgrammatically && document.visibilityState === 'visible' && document.hasFocus()) {
-            userExitedFullscreen = true;
-            playerCol.classList.remove('player-cinema-fs');
-          }
+          // Wait 80ms so tab-switch/alt-tab blur settles before deciding if user hit Esc
+          setTimeout(() => {
+            if (!isExitingFullscreenProgrammatically && !leftTabOrApp && document.visibilityState === 'visible' && document.hasFocus()) {
+              userExitedFullscreen = true;
+              playerCol.classList.remove('player-cinema-fs');
+            }
+          }, 80);
         } else if (document.fullscreenElement === playerCol) {
           needsGestureOSFs = false;
           wakeBar();
