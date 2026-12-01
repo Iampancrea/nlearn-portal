@@ -399,11 +399,11 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#f1f5f9]">
             <div class="flex items-center gap-3 min-w-0">
               <span id="subject-badge" class="px-2.5 py-1 rounded-[4px] bg-[#eaf4fc] text-[#0076be] border border-[#d0e6f8] font-bold text-[11px] tracking-wide shrink-0">
-                PHY
+                CHEM
               </span>
               <div class="min-w-0">
                 <h2 id="lecture-title" class="text-[14.5px] font-bold text-[#1e293b] truncate">
-                  Work, Energy and Power | Physics One-Shot (JEE/CBSE)
+                  Class 11 | Chemical Thermodynamics — Concept &amp; Numericals
                 </h2>
                 <p id="lecture-subtitle" class="text-[11.5px] text-slate-500 truncate">
                   Faculty: <span id="faculty-name" class="font-medium text-slate-700">Munil Sir</span> • Live Telecast: Hall 4-B • Narayana South Hub
@@ -430,40 +430,43 @@
             <div id="player-col" class="xl:col-span-8 flex flex-col bg-[#080c14] rounded-[6px] overflow-hidden border border-[#dce3ec] relative group">
               <div class="relative w-full aspect-video bg-[#080c14] flex items-center justify-center overflow-hidden">
 
-                <!-- YouTube Iframe Container with Crop -->
+                <!-- YouTube Iframe Container with Top + Bottom Crop -->
                 <div id="yt-player-container" class="w-full h-full relative overflow-hidden pointer-events-none">
                   <iframe id="stealth-iframe"
-                    src="https://www.youtube-nocookie.com/embed/D1vABNGZM5c?enablejsapi=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1"
-                    class="w-[106%] h-[122%] absolute -top-[3%] -left-[3%] border-0 pointer-events-none transition-all duration-300"
+                    src="https://www.youtube-nocookie.com/embed/Rm918k-WM4U?enablejsapi=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1"
+                    class="w-[110%] h-[128%] absolute -top-[9%] -left-[5%] border-0 pointer-events-none transition-all duration-300"
                     referrerpolicy="strict-origin-when-cross-origin"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowfullscreen>
                   </iframe>
                 </div>
 
-                <!-- Transparent Click Shield (Prevents YouTube native hover titles/menus from showing) -->
-                <div id="player-click-shield" onclick="handleShieldClick()" class="absolute inset-0 z-10 cursor-pointer"></div>
+                <!-- Transparent Click Shield + Top Edge Mask (Prevents YouTube native hover titles/menus/watermark) -->
+                <div id="player-click-shield" onclick="handleShieldClick()" class="absolute inset-0 z-10 cursor-pointer">
+                  <div class="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-black/70 to-transparent pointer-events-none"></div>
+                </div>
 
-                <!-- Pre-Join / Paused Narayana Stream Cover (Masks YouTube title/play logo when idle) -->
+                <!-- Pre-Join / Connecting / Paused Narayana Stream Cover (Masks YouTube title/play logo) -->
                 <div id="stream-cover" onclick="joinOrResumeStream()"
-                  class="absolute inset-0 z-[15] bg-[#0b1322]/[0.92] backdrop-blur-[2px] flex flex-col items-center justify-center p-5 text-center cursor-pointer transition-opacity duration-200">
-                  <div class="w-14 h-14 rounded-xl bg-[#0076be]/20 border border-[#0076be]/50 flex items-center justify-center mb-3 shadow-lg">
+                  class="absolute inset-0 z-[15] bg-[#0b1322] flex flex-col items-center justify-center p-5 text-center cursor-pointer transition-opacity duration-300">
+                  <div id="cover-logo-box" class="w-14 h-14 rounded-xl bg-[#0076be]/20 border border-[#0076be]/50 flex items-center justify-center mb-3 shadow-lg">
                     <svg viewBox="0 0 100 100" class="w-9 h-9">
                       <circle cx="50" cy="50" r="44" fill="none" stroke="#38bdf8" stroke-width="6" stroke-dasharray="200 35"/>
                       <path d="M38 30 L38 70 L45 70 L57 43 L57 70 L64 70 L64 30 L57 30 L45 57 L45 30 Z" fill="#38bdf8"/>
                     </svg>
                   </div>
+                  <div id="cover-spinner" class="hidden w-11 h-11 border-4 border-[#0076be]/30 border-t-[#38bdf8] rounded-full animate-spin mb-3"></div>
                   <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-600/20 border border-red-500/40 text-red-300 text-[10px] font-bold tracking-wider uppercase mb-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-red-500 live-dot"></span>
-                    <span>Narayana Live Broadcast Ready</span>
+                    <span id="cover-status-pill">Narayana Live Telecast Ready</span>
                   </div>
                   <h3 id="cover-title" class="text-white font-bold text-[15px] sm:text-[16px] max-w-md leading-snug">
-                    Work, Energy and Power | Physics One-Shot
+                    Class 11 | Chemical Thermodynamics — Concept &amp; Numericals
                   </h3>
                   <p id="cover-subtitle" class="text-slate-300 text-[11.5px] mt-1 mb-4">
-                    Batch T8-ADV • Faculty: Munil Sir • Encrypted Stream
+                    Batch T8-ADV • Faculty: Munil Sir • Hall 4-B Feed
                   </p>
-                  <button type="button"
+                  <button type="button" id="cover-action-btn"
                     class="px-5 py-2.5 rounded-[5px] bg-[#0076be] hover:bg-[#0064a3] text-white text-[12.5px] font-semibold shadow-md transition flex items-center gap-2">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
                     <span id="cover-btn-text">Join Live Class Stream</span>
@@ -589,17 +592,17 @@
                 </span>
               </div>
 
-              <div class="bg-[#f8fbff] px-3 py-2 border-b border-[#e6ebf1] flex items-start gap-2 text-[11px] text-slate-600">
+              <div id="faculty-notice-bar" class="bg-[#f8fbff] px-3 py-2 border-b border-[#e6ebf1] flex items-start gap-2 text-[11px] text-slate-600">
                 <span class="font-bold text-[#0076be] shrink-0">Faculty:</span>
-                <span>Post doubts related to today's topic here. Moderated by T8 Faculty Desk.</span>
+                <span id="faculty-notice-text">Ask doubts on First Law, Enthalpy (ΔH = ΔU + Δn<sub>g</sub>RT) &amp; Entropy here. Keep chat relevant.</span>
               </div>
 
               <div id="chat-messages-container" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs bg-[#fafbfd]"></div>
 
-              <div class="px-2.5 py-1.5 bg-[#f8fafc] border-t border-[#e6ebf1] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <div id="quick-doubt-chips" class="px-2.5 py-1.5 bg-[#f8fafc] border-t border-[#e6ebf1] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 <button onclick="sendQuickMessage('Clear sir, understood!')" class="shrink-0 px-2.5 py-1 rounded-[4px] bg-white hover:bg-slate-50 text-slate-600 border border-[#e2e8f0] text-[10.5px] font-medium transition">Clear sir</button>
-                <button onclick="sendQuickMessage('Sir please wait 1 min to copy board')" class="shrink-0 px-2.5 py-1 rounded-[4px] bg-white hover:bg-slate-50 text-slate-600 border border-[#e2e8f0] text-[10.5px] font-medium transition">Wait to copy</button>
-                <button onclick="sendQuickMessage('Sir can you repeat the last step?')" class="shrink-0 px-2.5 py-1 rounded-[4px] bg-white hover:bg-slate-50 text-slate-600 border border-[#e2e8f0] text-[10.5px] font-medium transition">Repeat step</button>
+                <button onclick="sendQuickMessage('Sir please wait 30 sec to copy derivation')" class="shrink-0 px-2.5 py-1 rounded-[4px] bg-white hover:bg-slate-50 text-slate-600 border border-[#e2e8f0] text-[10.5px] font-medium transition">Wait to copy</button>
+                <button onclick="sendQuickMessage('Sir IUPAC sign convention for work done?')" class="shrink-0 px-2.5 py-1 rounded-[4px] bg-white hover:bg-slate-50 text-slate-600 border border-[#e2e8f0] text-[10.5px] font-medium transition">Sign of w?</button>
               </div>
 
               <div class="p-2.5 bg-white border-t border-[#e6ebf1]">
@@ -672,22 +675,22 @@
 
       <div class="mt-4 space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">YouTube Video Link or ID</label>
-          <input type="text" id="custom-video-input" placeholder="e.g. D1vABNGZM5c or https://www.youtube.com/watch?v=..."
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Stream Source URL / ID</label>
+          <input type="text" id="custom-video-input" placeholder="e.g. Rm918k-WM4U or https://youtu.be/..."
             class="w-full text-xs p-2.5 border border-slate-300 rounded-[4px] focus:ring-1 focus:ring-[#0076be] focus:border-[#0076be] focus:outline-none">
         </div>
 
         <div class="grid grid-cols-3 gap-2">
           <div class="col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Lecture Title</label>
-            <input type="text" id="custom-title-input" placeholder="Work, Energy and Power | Physics One-Shot"
+            <input type="text" id="custom-title-input" placeholder="Class 11 | Chemical Thermodynamics — Concept & Numericals"
               class="w-full text-xs p-2.5 border border-slate-300 rounded-[4px] focus:ring-1 focus:ring-[#0076be] focus:outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
             <select id="custom-subject-input" class="w-full text-xs p-2.5 border border-slate-300 rounded-[4px] bg-white focus:outline-none">
+              <option value="CHEM" selected>CHEM</option>
               <option value="PHY">PHY</option>
-              <option value="CHEM">CHEM</option>
               <option value="MATH">MATH</option>
               <option value="BIO">BIO</option>
             </select>
@@ -701,11 +704,11 @@
               class="w-full text-xs p-2.5 border border-slate-300 rounded-[4px] focus:ring-1 focus:ring-[#0076be] focus:outline-none">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Bottom Crop</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Frame Edge Mask</label>
             <select id="crop-level-select" onchange="applyCropLevel(this.value)" class="w-full text-xs p-2.5 border border-slate-300 rounded-[4px] bg-white focus:outline-none">
-              <option value="crop-max" selected>Maximum Crop</option>
-              <option value="crop-enhanced">Enhanced Crop</option>
-              <option value="crop-normal">Zero Crop</option>
+              <option value="crop-max" selected>Maximum Mask</option>
+              <option value="crop-enhanced">Enhanced Mask</option>
+              <option value="crop-normal">Zero Mask</option>
             </select>
           </div>
         </div>
@@ -730,12 +733,12 @@
 
   <!-- ================= PORTAL ENGINE ================= -->
   <script>
-    const STORAGE_KEY = 'narayana_ntsc_portal_v2';
+    const STORAGE_KEY = 'narayana_ntsc_portal_v3';
 
     const DEFAULT_STATE = {
-      videoId: 'D1vABNGZM5c',
-      title: 'Work, Energy and Power | Physics One-Shot (JEE/CBSE)',
-      subject: 'PHY',
+      videoId: 'Rm918k-WM4U',
+      title: 'Class 11 | Chemical Thermodynamics — Concept & Numericals',
+      subject: 'CHEM',
       faculty: 'Munil Sir',
       crop: 'crop-max'
     };
@@ -746,26 +749,126 @@
     let hasJoinedStream = false;
     let isMuted = false;
     let isTheater = false;
-    let secretCurrentTime = 2526;
-    let secretTotalDuration = 5232;
+    let secretCurrentTime = 1842;
+    let secretTotalDuration = 9031;
     let isBreakActive = false;
     let breakTimer = 222;
     let breakInterval = null;
+    let doubtTimeout = null;
+    let coverRevealTimeout = null;
 
-    const doubtPool = [
-      { name: "Aarav Sharma", msg: "Sir in freely falling body, why is PE zero at ground level?" },
-      { name: "Priya Patel", msg: "Sir derivation of v^2 = 2as with calculus method again please" },
-      { name: "Rohan Verma", msg: "Sir is work done by tension always zero in a pendulum?" },
-      { name: "Ananya Iyer", msg: "Clear sir! Understood mechanical energy conservation" },
-      { name: "Vivek Mishra", msg: "Sir what if air resistance is not neglected in TE = KE + PE?" },
-      { name: "Sneha Reddy", msg: "Sir please wait 1 min to copy blackboard" },
-      { name: "Aditya Chauhan", msg: "Formula for spring potential energy 1/2 k x^2 derived from F = -kx" },
-      { name: "Tanvi Kulkarni", msg: "Sir sign convention for work done by friction force?" },
-      { name: "Harsh Vardhan", msg: "Sir can kinetic energy ever be negative in any frame?" },
-      { name: "Kavya Nair", msg: "Crystal clear explanation sir! Notes are super helpful" },
-      { name: "Aryan Gupta", msg: "Sir is conservative force always negative gradient of potential energy?" },
-      { name: "Diya Deshmukh", msg: "Sir will we do numericals on collisions today?" }
-    ];
+    const TOPIC_CHATS = {
+      thermo: {
+        notice: 'Ask doubts on First Law, Enthalpy (ΔH = ΔU + Δn<sub>g</sub>RT), Hess’s Law &amp; Entropy here.',
+        chips: [
+          { label: 'Clear sir', msg: 'Clear sir, understood!' },
+          { label: 'Wait to copy', msg: 'Sir please wait 30 sec to copy the derivation' },
+          { label: 'Sign of w?', msg: 'Sir in IUPAC convention, work done on system is positive right?' },
+          { label: 'ΔH vs ΔU?', msg: 'Sir in ΔH = ΔU + Δn(g)RT we only count gaseous moles right?' }
+        ],
+        doubts: [
+          { name: 'Aarav Sharma', msg: 'Sir in IUPAC convention, is work done on the system taken as +ve?' },
+          { name: 'Priya Patel', msg: 'Sir why is internal energy U a state function while q and w are path functions?' },
+          { name: 'Rohan Verma', msg: 'Sir please show the sign of w = -Pext * deltaV during expansion once more' },
+          { name: 'Ananya Iyer', msg: 'Clear sir! Difference between extensive and intensive properties understood' },
+          { name: 'Vivek Mishra', msg: 'Sir for isothermal reversible process of ideal gas, deltaU = 0 so q = -w right?' },
+          { name: 'Sneha Reddy', msg: 'Sir please wait 30 sec to copy Hess law cycle from blackboard' },
+          { name: 'Aditya Chauhan', msg: 'Sir why is standard enthalpy of formation of O2(g) taken as zero?' },
+          { name: 'Tanvi Kulkarni', msg: 'Sir in deltaH = deltaU + delta(ng)RT, solid and liquid moles are ignored right?' },
+          { name: 'Harsh Vardhan', msg: 'Sir bond enthalpy formula is sum(reactants) minus sum(products) right?' },
+          { name: 'Kavya Nair', msg: 'Crystal clear sir! Spontaneity condition deltaG < 0 at constant T, P noted' },
+          { name: 'Aryan Gupta', msg: 'Sir if deltaH is negative and deltaS is positive then reaction is always spontaneous?' },
+          { name: 'Diya Deshmukh', msg: 'Understood sir, entropy of universe always increases in irreversible process' }
+        ]
+      },
+      physics_wep: {
+        notice: 'Ask all your questions on Work-Energy Theorem &amp; Conservation of Mechanical Energy here.',
+        chips: [
+          { label: 'Clear sir', msg: 'Clear sir, understood!' },
+          { label: 'Wait to copy', msg: 'Sir please wait 30 sec to copy blackboard' },
+          { label: 'PE at ground?', msg: 'Sir why is potential energy zero at ground reference?' },
+          { label: 'Friction work?', msg: 'Sir sign convention for work done by friction force?' }
+        ],
+        doubts: [
+          { name: 'Aarav Sharma', msg: 'Sir in freely falling body, why is PE zero at ground level?' },
+          { name: 'Priya Patel', msg: 'Sir derivation of v^2 = 2as with calculus method again please' },
+          { name: 'Rohan Verma', msg: 'Sir is work done by tension always zero in a pendulum?' },
+          { name: 'Ananya Iyer', msg: 'Clear sir! Understood mechanical energy conservation' },
+          { name: 'Vivek Mishra', msg: 'Sir what if air resistance is not neglected in TE = KE + PE?' },
+          { name: 'Sneha Reddy', msg: 'Sir please wait 1 min to copy blackboard' },
+          { name: 'Aditya Chauhan', msg: 'Formula for spring potential energy 1/2 k x^2 derived from F = -kx' },
+          { name: 'Tanvi Kulkarni', msg: 'Sir sign convention for work done by friction force?' }
+        ]
+      },
+      CHEM: {
+        notice: 'Ask doubts related to today’s Chemistry topic here. Moderated by T8 Chemistry Desk.',
+        chips: [
+          { label: 'Clear sir', msg: 'Clear sir, understood!' },
+          { label: 'Wait to copy', msg: 'Sir please wait 30 sec to copy the reaction/steps' },
+          { label: 'Repeat step', msg: 'Sir can you repeat the last calculation step?' }
+        ],
+        doubts: [
+          { name: 'Aarav Sharma', msg: 'Sir can you explain the sign convention in that step again?' },
+          { name: 'Ananya Iyer', msg: 'Clear sir! Concept and NCERT exception noted' },
+          { name: 'Sneha Reddy', msg: 'Sir please wait 30 sec to copy the board' },
+          { name: 'Vivek Mishra', msg: 'Sir does this formula hold only for ideal gases or real gases too?' },
+          { name: 'Kavya Nair', msg: 'Crystal clear explanation sir, numerical approach is clear now' }
+        ]
+      },
+      PHY: {
+        notice: 'Ask doubts related to today’s Physics derivation &amp; numericals here.',
+        chips: [
+          { label: 'Clear sir', msg: 'Clear sir, understood!' },
+          { label: 'Wait to copy', msg: 'Sir please wait 30 sec to copy FBD' },
+          { label: 'Repeat step', msg: 'Sir please repeat the integration limits' }
+        ],
+        doubts: [
+          { name: 'Rohan Verma', msg: 'Sir can you verify the direction of the vector component in that FBD?' },
+          { name: 'Ananya Iyer', msg: 'Clear sir! Derivation steps understood' },
+          { name: 'Sneha Reddy', msg: 'Sir please wait 30 sec to note the diagram' },
+          { name: 'Harsh Vardhan', msg: 'Sir what happens in the limiting case when angle tends to 90 deg?' }
+        ]
+      },
+      MATH: {
+        notice: 'Ask doubts related to today’s Mathematics problems &amp; proofs here.',
+        chips: [
+          { label: 'Clear sir', msg: 'Clear sir, understood!' },
+          { label: 'Wait to copy', msg: 'Sir please wait 30 sec to copy solution' },
+          { label: 'Alternate method?', msg: 'Sir can we also solve this using graphical method?' }
+        ],
+        doubts: [
+          { name: 'Aditya Chauhan', msg: 'Sir why did we exclude that boundary point from the domain?' },
+          { name: 'Priya Patel', msg: 'Clear sir! Shorter JEE trick is much faster' },
+          { name: 'Diya Deshmukh', msg: 'Sir please wait 30 sec to copy the substitution' },
+          { name: 'Manish Kumar', msg: 'Sir will the inequality sign flip if base is between 0 and 1?' }
+        ]
+      },
+      BIO: {
+        notice: 'Ask NCERT line-by-line &amp; diagram doubts here. Keep chat relevant.',
+        chips: [
+          { label: 'Clear sir', msg: 'Clear ma’am/sir, NCERT point noted!' },
+          { label: 'Wait to copy', msg: 'Please wait 30 sec to label the diagram' },
+          { label: 'NCERT line?', msg: 'Is this exception directly from NCERT table?' }
+        ],
+        doubts: [
+          { name: 'Kavya Nair', msg: 'Is this pathway example asked directly in NEET PYQs?' },
+          { name: 'Tanvi Kulkarni', msg: 'Clear! Highlighted the NCERT diagram labels' },
+          { name: 'Shreya Sen', msg: 'Please wait 30 sec to copy the flowchart' }
+        ]
+      }
+    };
+
+    function getActiveTopicChat() {
+      const id = portalConfig.videoId;
+      const t = (portalConfig.title || '').toLowerCase();
+      if (id === 'Rm918k-WM4U' || t.includes('thermo') || t.includes('enthalpy') || t.includes('entropy')) {
+        return TOPIC_CHATS.thermo;
+      }
+      if (id === 'D1vABNGZM5c' || t.includes('work, energy') || t.includes('work energy')) {
+        return TOPIC_CHATS.physics_wep;
+      }
+      return TOPIC_CHATS[portalConfig.subject] || TOPIC_CHATS.CHEM;
+    }
 
     function loadConfig() {
       try {
@@ -787,7 +890,7 @@
       document.getElementById('subject-badge').textContent = portalConfig.subject;
       document.getElementById('faculty-name').textContent = portalConfig.faculty;
       document.getElementById('hud-faculty').textContent = portalConfig.faculty.toUpperCase();
-      document.getElementById('cover-subtitle').textContent = `Batch T8-ADV • Faculty: ${portalConfig.faculty} • Encrypted Stream`;
+      document.getElementById('cover-subtitle').textContent = `Batch T8-ADV • Faculty: ${portalConfig.faculty} • Hall 4-B Feed`;
 
       const iframe = document.getElementById('stealth-iframe');
       iframe.src = buildYouTubeEmbedUrl(portalConfig.videoId, false);
@@ -840,23 +943,11 @@
       } catch (_) {}
     });
 
-    // Chat Stream
+    // Topic-Matched Slower Chat Stream (35-65s natural cadence)
     function initChat() {
-      const container = document.getElementById('chat-messages-container');
-      container.innerHTML = '';
-      [0, 1, 3, 5].forEach(idx => appendMessage(doubtPool[idx].name, doubtPool[idx].msg, false));
+      refreshDoubtsForTopic();
+      scheduleNextDoubt();
 
-      setInterval(() => {
-        if (!isBreakActive && activeNav === 'current-classes') {
-          const item = doubtPool[Math.floor(Math.random() * doubtPool.length)];
-          appendMessage(item.name, item.msg, false);
-          const count = 428 + Math.floor(Math.random() * 19);
-          document.getElementById('viewer-count').textContent = count;
-          document.getElementById('chat-viewer-badge').textContent = count;
-        }
-      }, 9500);
-
-      // Tick secret scrubber time smoothly while playing
       setInterval(() => {
         if (isPlaying && !isBreakActive && secretCurrentTime < secretTotalDuration) {
           secretCurrentTime += 1;
@@ -865,12 +956,50 @@
       }, 1000);
     }
 
-    function appendMessage(sender, text, isUser = false) {
+    function refreshDoubtsForTopic() {
+      const topicChat = getActiveTopicChat();
+      const noticeEl = document.getElementById('faculty-notice-text');
+      if (noticeEl) noticeEl.innerHTML = topicChat.notice;
+
+      const chipsEl = document.getElementById('quick-doubt-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML = topicChat.chips.map(c =>
+          `<button onclick="sendQuickMessage('${c.msg.replace(/'/g, "\\'")}')" class="shrink-0 px-2.5 py-1 rounded-[4px] bg-white hover:bg-slate-50 text-slate-600 border border-[#e2e8f0] text-[10.5px] font-medium transition">${escapeHtml(c.label)}</button>`
+        ).join('');
+      }
+
+      const container = document.getElementById('chat-messages-container');
+      container.innerHTML = '';
+      const now = Date.now();
+      const offsets = [-480000, -240000, -60000];
+      topicChat.doubts.slice(0, 3).forEach((d, idx) => {
+        appendMessage(d.name, d.msg, false, new Date(now + offsets[idx]));
+      });
+    }
+
+    function scheduleNextDoubt() {
+      clearTimeout(doubtTimeout);
+      const delayMs = 35000 + Math.floor(Math.random() * 30000); // 35s - 65s
+      doubtTimeout = setTimeout(() => {
+        if (!isBreakActive && activeNav === 'current-classes') {
+          const pool = getActiveTopicChat().doubts;
+          const item = pool[Math.floor(Math.random() * pool.length)];
+          appendMessage(item.name, item.msg, false);
+          const count = 428 + Math.floor(Math.random() * 19);
+          document.getElementById('viewer-count').textContent = count;
+          document.getElementById('chat-viewer-badge').textContent = count;
+        }
+        scheduleNextDoubt();
+      }, delayMs);
+    }
+
+    function appendMessage(sender, text, isUser = false, customDate = null) {
       const container = document.getElementById('chat-messages-container');
       const msgDiv = document.createElement('div');
       msgDiv.className = 'chat-msg flex flex-col gap-0.5 p-2 rounded-[4px] ' +
         (isUser ? 'bg-[#eaf4fc] border border-[#cde4f7]' : 'bg-white border border-[#eef2f6]');
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const d = customDate || new Date();
+      const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       msgDiv.innerHTML = `
         <div class="flex items-center justify-between text-[10.5px]">
           <span class="font-bold ${isUser ? 'text-[#0076be]' : 'text-slate-800'}">${escapeHtml(sender)}</span>
@@ -1031,15 +1160,15 @@
         box.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div class="border border-[#e6ebf1] rounded-[6px] p-4 space-y-2">
-              <span class="px-2 py-0.5 bg-[#eaf4fc] text-[#0076be] font-bold rounded">PHYSICS</span>
-              <h3 class="font-bold text-slate-800 text-sm">Mechanics, Work &amp; Rotational Dynamics</h3>
+              <span class="px-2 py-0.5 bg-[#eaf4fc] text-[#0076be] font-bold rounded">CHEMISTRY</span>
+              <h3 class="font-bold text-slate-800 text-sm">Chemical Thermodynamics &amp; Equilibrium</h3>
               <p class="text-slate-500">Module 04 • Munil Sir</p>
               <button onclick="navigateTo('current-classes')" class="text-[#0076be] font-semibold hover:underline">Open Live Class →</button>
             </div>
             <div class="border border-[#e6ebf1] rounded-[6px] p-4 space-y-2">
-              <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 font-bold rounded">CHEMISTRY</span>
-              <h3 class="font-bold text-slate-800 text-sm">Chemical Bonding &amp; Thermodynamics</h3>
-              <p class="text-slate-500">Module 03 • Dr. R.K. Sharma</p>
+              <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 font-bold rounded">PHYSICS</span>
+              <h3 class="font-bold text-slate-800 text-sm">Work, Energy, Power &amp; Rotational Motion</h3>
+              <p class="text-slate-500">Module 04 • Munil Sir</p>
             </div>
             <div class="border border-[#e6ebf1] rounded-[6px] p-4 space-y-2">
               <span class="px-2 py-0.5 bg-amber-50 text-amber-700 font-bold rounded">MATHEMATICS</span>
@@ -1055,9 +1184,9 @@
                 <tr><th class="p-3 border-b border-[#e6ebf1]">Time Slot</th><th class="p-3 border-b border-[#e6ebf1]">Subject</th><th class="p-3 border-b border-[#e6ebf1]">Topic</th><th class="p-3 border-b border-[#e6ebf1]">Status</th></tr>
               </thead>
               <tbody class="divide-y divide-[#f1f5f9]">
-                <tr><td class="p-3 font-mono">08:30 - 10:00</td><td class="p-3 font-semibold">Physics</td><td class="p-3">Work, Energy and Power</td><td class="p-3"><button onclick="navigateTo('current-classes')" class="text-[#0076be] font-bold hover:underline">Live Now</button></td></tr>
-                <tr><td class="p-3 font-mono">10:15 - 11:45</td><td class="p-3 font-semibold">Chemistry</td><td class="p-3">First Law of Thermodynamics</td><td class="p-3 text-slate-500">Scheduled</td></tr>
-                <tr><td class="p-3 font-mono">12:00 - 01:30</td><td class="p-3 font-semibold">Mathematics</td><td class="p-3">Straight Lines &amp; Circles</td><td class="p-3 text-slate-500">Scheduled</td></tr>
+                <tr><td class="p-3 font-mono">08:30 - 10:00</td><td class="p-3 font-semibold">Physics</td><td class="p-3">Work, Energy and Power</td><td class="p-3 text-slate-500">Completed</td></tr>
+                <tr><td class="p-3 font-mono">10:15 - 12:45</td><td class="p-3 font-semibold">Chemistry</td><td class="p-3">Chemical Thermodynamics</td><td class="p-3"><button onclick="navigateTo('current-classes')" class="text-[#0076be] font-bold hover:underline">Live Now</button></td></tr>
+                <tr><td class="p-3 font-mono">01:15 - 02:45</td><td class="p-3 font-semibold">Mathematics</td><td class="p-3">Straight Lines &amp; Circles</td><td class="p-3 text-slate-500">Scheduled</td></tr>
               </tbody>
             </table>
           </div>`;
@@ -1145,7 +1274,25 @@
       }
     }
 
-    // Stream Cover & Playback
+    // Stream Cover & Playback (Masks initial YouTube title/chrome fade-out cleanly)
+    function showConnectingShield(durationMs = 3600) {
+      clearTimeout(coverRevealTimeout);
+      const cover = document.getElementById('stream-cover');
+      document.getElementById('cover-logo-box').classList.add('hidden');
+      document.getElementById('cover-spinner').classList.remove('hidden');
+      document.getElementById('cover-status-pill').textContent = 'Connecting to T8-MUM-SRV04';
+      document.getElementById('cover-action-btn').classList.add('hidden');
+      cover.classList.remove('hidden');
+
+      coverRevealTimeout = setTimeout(() => {
+        document.getElementById('cover-logo-box').classList.remove('hidden');
+        document.getElementById('cover-spinner').classList.add('hidden');
+        document.getElementById('cover-status-pill').textContent = 'Narayana Live Telecast';
+        document.getElementById('cover-action-btn').classList.remove('hidden');
+        cover.classList.add('hidden');
+      }, durationMs);
+    }
+
     function joinOrResumeStream() {
       const cover = document.getElementById('stream-cover');
       if (!hasJoinedStream) {
@@ -1153,12 +1300,11 @@
         const iframe = document.getElementById('stealth-iframe');
         iframe.src = buildYouTubeEmbedUrl(portalConfig.videoId, true);
         setPlayStateUI(true);
-        // Keep cover briefly while YouTube clears initial title card
+        showConnectingShield(3600);
         setTimeout(() => {
-          cover.classList.add('hidden');
           const rate = Number(document.getElementById('speed-select').value);
           sendIframeCommand('setPlaybackRate', [rate]);
-        }, 550);
+        }, 1200);
       } else {
         cover.classList.add('hidden');
         sendIframeCommand('playVideo');
@@ -1358,13 +1504,15 @@
       document.getElementById('subject-badge').textContent = portalConfig.subject;
       document.getElementById('faculty-name').textContent = portalConfig.faculty;
       document.getElementById('hud-faculty').textContent = portalConfig.faculty.toUpperCase();
-      document.getElementById('cover-subtitle').textContent = `Batch T8-ADV • Faculty: ${portalConfig.faculty} • Encrypted Stream`;
+      document.getElementById('cover-subtitle').textContent = `Batch T8-ADV • Faculty: ${portalConfig.faculty} • Hall 4-B Feed`;
 
       const iframe = document.getElementById('stealth-iframe');
       iframe.src = buildYouTubeEmbedUrl(videoId, true);
       applyCropLevel(crop);
-      document.getElementById('stream-cover').classList.add('hidden');
       setPlayStateUI(true);
+      showConnectingShield(3600);
+      refreshDoubtsForTopic();
+      scheduleNextDoubt();
 
       navigateTo('current-classes');
       closeInjectorModal();
@@ -1374,9 +1522,9 @@
       const iframe = document.getElementById('stealth-iframe');
       if (!iframe) return;
       if (level === 'crop-max') {
-        iframe.className = 'w-[106%] h-[122%] absolute -top-[3%] -left-[3%] border-0 pointer-events-none transition-all duration-300';
+        iframe.className = 'w-[110%] h-[128%] absolute -top-[9%] -left-[5%] border-0 pointer-events-none transition-all duration-300';
       } else if (level === 'crop-enhanced') {
-        iframe.className = 'w-[104%] h-[116%] absolute -top-[3%] -left-[2%] border-0 pointer-events-none transition-all duration-300';
+        iframe.className = 'w-[106%] h-[120%] absolute -top-[5%] -left-[3%] border-0 pointer-events-none transition-all duration-300';
       } else {
         iframe.className = 'w-full h-full absolute inset-0 border-0 pointer-events-none transition-all duration-300';
       }
