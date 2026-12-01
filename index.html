@@ -238,7 +238,7 @@
         <div id="profile-dropdown" class="hidden absolute right-0 top-full mt-1.5 w-48 bg-white rounded-md shadow-lg border border-[#e6ebf1] py-1.5 z-50 text-[12.5px]">
           <button onclick="navigateTo('my-profile'); toggleProfileDropdown(false)" class="w-full text-left px-3.5 py-2 hover:bg-[#f5f7fa] text-slate-700 flex items-center justify-between">
             <span>My Profile</span>
-            <span class="text-[10px] px-1.5 py-0.5 bg-blue-50 text-[#0076be] rounded font-semibold">T8-ADV</span>
+            <span class="text-[10px] px-1.5 py-0.5 bg-blue-50 text-[#0076be] rounded font-semibold">N61J D2P</span>
           </button>
           <button onclick="openInjectorModal(); toggleProfileDropdown(false)" class="w-full text-left px-3.5 py-2 hover:bg-[#f5f7fa] text-slate-700">
             Switch Stream URL
@@ -397,7 +397,7 @@
               <span class="w-1.5 h-1.5 rounded-full bg-red-600 live-dot"></span>
               <span class="font-bold text-slate-800">LIVE</span>
               <span class="text-slate-300">|</span>
-              <span id="header-batch-label">T8-ADV</span>
+              <span id="header-batch-label">N61J D2P</span>
             </span>
 
             <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#f8fafc] border border-[#e6ebf1] text-slate-600 font-medium">
@@ -431,7 +431,7 @@
                   Class 11 | Chemical Thermodynamics — Concept &amp; Numericals
                 </h2>
                 <p id="lecture-subtitle" class="text-[11.5px] text-slate-500 truncate">
-                  Faculty: <span id="faculty-name" class="font-medium text-slate-700">Munil Sir</span> • Live Telecast: Hall 4-B • Narayana South Hub
+                  Faculty: <span id="faculty-name" class="font-medium text-slate-700">Munil Sir</span> • Live Telecast: Near Zudio Store • Narayana South Hub
                 </p>
               </div>
             </div>
@@ -496,7 +496,7 @@
                     Class 11 | Chemical Thermodynamics — Concept &amp; Numericals
                   </h3>
                   <p id="cover-subtitle" class="text-slate-300 text-[11.5px] mt-1 mb-4">
-                    Batch T8-ADV • Faculty: Munil Sir • Hall 4-B Feed
+                    Batch N61J D2P • Faculty: Munil Sir • Near Zudio Store
                   </p>
                   <button type="button" id="cover-action-btn"
                     class="px-5 py-2.5 rounded-[5px] bg-[#0076be] hover:bg-[#0064a3] text-white text-[12.5px] font-semibold shadow-md transition flex items-center gap-2">
@@ -511,7 +511,7 @@
                     <span class="inline-flex items-center gap-1.5 bg-red-600 text-white px-2 py-0.5 rounded-[3px] text-[10px] font-bold tracking-wider uppercase">
                       <span class="w-1.5 h-1.5 rounded-full bg-white live-dot"></span> LIVE
                     </span>
-                    <span id="hud-stream-name" class="text-white text-[11.5px] font-medium drop-shadow">Narayana Classroom HD • T8-ADV</span>
+                    <span id="hud-stream-name" class="text-white text-[11.5px] font-medium drop-shadow">Narayana Classroom HD • N61J D2P</span>
                   </div>
                   <span id="hud-faculty" class="text-white/85 text-[11px] font-mono drop-shadow">MUNIL SIR</span>
                 </div>
@@ -935,7 +935,7 @@
       document.getElementById('subject-badge').textContent = portalConfig.subject;
       document.getElementById('faculty-name').textContent = portalConfig.faculty;
       document.getElementById('hud-faculty').textContent = portalConfig.faculty.toUpperCase();
-      document.getElementById('cover-subtitle').textContent = `Batch T8-ADV • Faculty: ${portalConfig.faculty} • Hall 4-B Feed`;
+      document.getElementById('cover-subtitle').textContent = `Batch N61J D2P • Faculty: ${portalConfig.faculty} • Near Zudio Store`;
 
       // Auto-start muted in full-viewport mode so switching back or opening plays right away
       hasJoinedStream = true;
@@ -1096,10 +1096,10 @@
       'previous-classes': { title: 'Previous Classes', subtitle: 'Review recorded classroom sessions.' },
       'dashboard': { title: 'Student Dashboard', subtitle: 'Overview of your batch schedule, attendance, and active classes.' },
       'my-profile': { title: 'My Profile', subtitle: 'Student enrollment and Narayana nLearn account details.' },
-      'my-courses': { title: 'My Courses', subtitle: 'Enrolled subjects and study modules for Batch T8-ADV.' },
+      'my-courses': { title: 'My Courses', subtitle: 'Enrolled subjects and study modules for Batch N61J D2P.' },
       'messages': { title: 'Messages', subtitle: 'Official circulars and faculty announcements.' },
       'online-sessions': { title: 'Online Sessions', subtitle: 'Workshops and special doubt-clearing clinics.' },
-      'time-table': { title: 'Time Table', subtitle: 'Weekly lecture schedule for Class 11 (T8-ADV).' },
+      'time-table': { title: 'Time Table', subtitle: 'Weekly lecture schedule for Class 11 (N61J D2P).' },
       'exam-hall': { title: 'Examination Hall', subtitle: 'Attempt live online tests and mock papers.' },
       'exam-calendar': { title: 'Exam Calendar', subtitle: 'Upcoming fortnightly and grand test dates.' },
       'attendance': { title: 'Attendance', subtitle: 'Monthly live class and offline hub attendance.' }
@@ -1176,7 +1176,7 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
             <div class="border border-[#e6ebf1] rounded-[6px] p-4 bg-[#f8fbff]">
               <div class="text-[11px] font-semibold text-slate-500 uppercase">Batch Enrollment</div>
-              <div class="text-lg font-bold text-[#0076be] mt-1">T8-ADV (Class 11)</div>
+              <div class="text-lg font-bold text-[#0076be] mt-1">N61J D2P (Class 11)</div>
               <div class="text-[11.5px] text-slate-500 mt-1">IIT-JEE / Foundation Track</div>
             </div>
             <div class="border border-[#e6ebf1] rounded-[6px] p-4 bg-white">
@@ -1196,7 +1196,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-red-600 live-dot"></span> Live Session Running Now
               </div>
               <h3 class="text-[15px] font-bold text-slate-800 mt-1">${escapeHtml(portalConfig.title)}</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Faculty: ${escapeHtml(portalConfig.faculty)} • Hall 4-B</p>
+              <p class="text-xs text-slate-500 mt-0.5">Faculty: ${escapeHtml(portalConfig.faculty)} • Near Zudio Store</p>
             </div>
             <button onclick="navigateTo('current-classes')" class="px-4 py-2 bg-[#0076be] hover:bg-[#005d99] text-white rounded-[4px] text-xs font-semibold transition">
               Join Live Classroom
@@ -1208,7 +1208,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div class="p-3.5 border border-[#e6ebf1] rounded-[4px]"><span class="text-slate-400 block">Student Name</span><strong class="text-slate-800 text-sm">AMOL BANSAL</strong></div>
               <div class="p-3.5 border border-[#e6ebf1] rounded-[4px]"><span class="text-slate-400 block">Registered Email</span><strong class="text-slate-800 text-sm">senseibansal425@gmail.com</strong></div>
-              <div class="p-3.5 border border-[#e6ebf1] rounded-[4px]"><span class="text-slate-400 block">Academic Batch</span><strong class="text-slate-800 text-sm">T8-ADV (Class 11 JEE)</strong></div>
+              <div class="p-3.5 border border-[#e6ebf1] rounded-[4px]"><span class="text-slate-400 block">Academic Batch</span><strong class="text-slate-800 text-sm">N61J D2P (Class 11 JEE)</strong></div>
               <div class="p-3.5 border border-[#e6ebf1] rounded-[4px]"><span class="text-slate-400 block">Admission ID</span><strong class="text-slate-800 text-sm">NAR-2026-T8-0419</strong></div>
             </div>
           </div>`;
@@ -1268,7 +1268,7 @@
         box.innerHTML = `
           <div class="border border-[#e6ebf1] rounded-[6px] p-5 text-center space-y-2">
             <div class="text-sm font-bold text-slate-800">Fortnightly JEE Main Pattern Test (FT-09)</div>
-            <p class="text-xs text-slate-500">Window opens Sunday at 09:00 AM IST • Duration: 180 Mins • Batch T8-ADV</p>
+            <p class="text-xs text-slate-500">Window opens Sunday at 09:00 AM IST • Duration: 180 Mins • Batch N61J D2P</p>
             <div class="pt-2"><span class="px-3 py-1 bg-[#f8fafc] border border-[#e6ebf1] rounded text-[11px] font-medium text-slate-600">No Active Exam Window Right Now</span></div>
           </div>`;
       } else {
@@ -1633,7 +1633,7 @@
       document.getElementById('subject-badge').textContent = portalConfig.subject;
       document.getElementById('faculty-name').textContent = portalConfig.faculty;
       document.getElementById('hud-faculty').textContent = portalConfig.faculty.toUpperCase();
-      document.getElementById('cover-subtitle').textContent = `Batch T8-ADV • Faculty: ${portalConfig.faculty} • Hall 4-B Feed`;
+      document.getElementById('cover-subtitle').textContent = `Batch N61J D2P • Faculty: ${portalConfig.faculty} • Near Zudio Store`;
 
       const iframe = document.getElementById('stealth-iframe');
       iframe.src = buildYouTubeEmbedUrl(videoId, true);
