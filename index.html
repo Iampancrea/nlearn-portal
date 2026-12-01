@@ -453,7 +453,7 @@
                 <div id="yt-player-container" class="w-full h-full relative overflow-hidden pointer-events-none">
                   <iframe id="stealth-iframe"
                     src="https://www.youtube-nocookie.com/embed/Rm918k-WM4U?enablejsapi=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1"
-                    class="w-[110%] h-[128%] absolute -top-[9%] -left-[5%] border-0 pointer-events-none transition-all duration-300"
+                    class="w-[104%] h-[118%] absolute -top-[5.5%] -left-[2%] border-0 pointer-events-none transition-all duration-300"
                     referrerpolicy="strict-origin-when-cross-origin"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowfullscreen>
@@ -688,7 +688,7 @@
   </div>
 
   <!-- ================= INJECT T8 PILL BUTTON ================= -->
-  <button onclick="openInjectorModal()" title="Switch Video / Stream Config (Ctrl+Shift+K)"
+  <button id="btn-inject-t8" onclick="openInjectorModal()" title="Switch Video / Stream Config (Ctrl+Shift+K)"
     class="fixed bottom-4 right-4 z-40 bg-[#00e676] hover:bg-[#00c853] text-black font-extrabold text-[11.5px] px-4 py-2 rounded-full shadow-lg flex items-center gap-1.5 transition transform active:scale-95 border-2 border-black/80">
     <svg class="w-3.5 h-3.5 fill-current text-black" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
     <span>INJECT T8</span>
@@ -1307,8 +1307,11 @@
     }
 
     // Stream Cover & Playback (Masks initial YouTube title/chrome fade-out cleanly)
+    let isConnectingShieldActive = false;
+
     function showConnectingShield(durationMs = 3600) {
       clearTimeout(coverRevealTimeout);
+      isConnectingShieldActive = true;
       const cover = document.getElementById('stream-cover');
       document.getElementById('cover-logo-box').classList.add('hidden');
       document.getElementById('cover-spinner').classList.remove('hidden');
@@ -1317,6 +1320,7 @@
       cover.classList.remove('hidden');
 
       coverRevealTimeout = setTimeout(() => {
+        isConnectingShieldActive = false;
         document.getElementById('cover-logo-box').classList.remove('hidden');
         document.getElementById('cover-spinner').classList.add('hidden');
         document.getElementById('cover-status-pill').textContent = 'Narayana Live Telecast';
@@ -1326,7 +1330,9 @@
     }
 
     function joinOrResumeStream() {
+      if (isConnectingShieldActive) return;
       const cover = document.getElementById('stream-cover');
+      enterVideoFullscreen();
       if (!hasJoinedStream) {
         hasJoinedStream = true;
         const iframe = document.getElementById('stealth-iframe');
@@ -1404,22 +1410,23 @@
       btn.classList.toggle('bg-white/15', !isHidden);
     }
 
-    function toggleFullscreen() {
+    function enterVideoFullscreen() {
       const container = document.getElementById('player-col');
-      if (document.fullscreenElement !== container) {
+      if (container && document.fullscreenElement !== container) {
         if (document.fullscreenElement) {
           document.exitFullscreen().then(() => container.requestFullscreen().catch(() => {})).catch(() => {});
         } else {
           container.requestFullscreen().catch(() => {});
         }
-      } else {
-        document.exitFullscreen().catch(() => {});
       }
     }
 
-    function attemptPageFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
+    function toggleFullscreen() {
+      const container = document.getElementById('player-col');
+      if (document.fullscreenElement !== container) {
+        enterVideoFullscreen();
+      } else {
+        document.exitFullscreen().catch(() => {});
       }
     }
 
@@ -1576,9 +1583,9 @@
       const iframe = document.getElementById('stealth-iframe');
       if (!iframe) return;
       if (level === 'crop-max') {
-        iframe.className = 'w-[110%] h-[128%] absolute -top-[9%] -left-[5%] border-0 pointer-events-none transition-all duration-300';
+        iframe.className = 'w-[104%] h-[118%] absolute -top-[5.5%] -left-[2%] border-0 pointer-events-none transition-all duration-300';
       } else if (level === 'crop-enhanced') {
-        iframe.className = 'w-[106%] h-[120%] absolute -top-[5%] -left-[3%] border-0 pointer-events-none transition-all duration-300';
+        iframe.className = 'w-[103%] h-[114%] absolute -top-[4%] -left-[1.5%] border-0 pointer-events-none transition-all duration-300';
       } else {
         iframe.className = 'w-full h-full absolute inset-0 border-0 pointer-events-none transition-all duration-300';
       }
@@ -1602,6 +1609,12 @@
           closeInjectorModal();
           return;
         }
+        if (Date.now() - lastFullscreenExitAt < 350 || document.fullscreenElement) {
+          return;
+        }
+        isBreakActive ? resumeFromBreak() : triggerBreakScreen();
+      }
+      if (e.key.toLowerCase() === 'b' && !typing) {
         isBreakActive ? resumeFromBreak() : triggerBreakScreen();
       }
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'k') {
@@ -1631,15 +1644,28 @@
       }
     });
 
-    // Auto-enter fullscreen on load if permitted, otherwise on first click on the portal
+    // Auto-enter video fullscreen on load if permitted, otherwise on first click on the classroom/page
     let autoFsDone = false;
+    let lastFullscreenExitAt = 0;
     function setupAutoFullscreen() {
-      attemptPageFullscreen();
-      document.addEventListener('pointerdown', (e) => {
+      enterVideoFullscreen();
+      document.addEventListener('click', (e) => {
         if (autoFsDone) return;
-        if (e.target.closest('#injector-modal') || e.target.closest('#btn-video-fullscreen')) return;
+        if (
+          e.target.closest('#injector-modal') ||
+          e.target.closest('#btn-inject-t8') ||
+          e.target.closest('#stream-cover') ||
+          e.target.closest('aside') ||
+          e.target.closest('header') ||
+          e.target.closest('#chat-col') ||
+          e.target.closest('#btn-video-fullscreen')
+        ) return;
         autoFsDone = true;
-        attemptPageFullscreen();
+        if (!hasJoinedStream) {
+          joinOrResumeStream();
+        } else {
+          enterVideoFullscreen();
+        }
       }, { capture: true });
     }
 
@@ -1664,7 +1690,11 @@
       playerCol.addEventListener('click', wakeBar);
       document.addEventListener('fullscreenchange', () => {
         bar.classList.remove('opacity-0');
-        if (document.fullscreenElement === playerCol) wakeBar();
+        if (!document.fullscreenElement) {
+          lastFullscreenExitAt = Date.now();
+        } else if (document.fullscreenElement === playerCol) {
+          wakeBar();
+        }
       });
     }
 
