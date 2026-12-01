@@ -130,6 +130,20 @@
       height: 100vh !important;
       aspect-ratio: auto !important;
       flex: 1 1 auto !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: #000000 !important;
+    }
+    #player-col.player-cinema-fs #video-aspect-box,
+    #player-col:fullscreen #video-aspect-box,
+    #player-col:-webkit-full-screen #video-aspect-box {
+      width: min(100vw, 177.7778vh) !important;
+      height: min(100vh, 56.25vw) !important;
+      flex: none !important;
+    }
+    .slide-dimmed {
+      filter: brightness(0.86) contrast(1.04) sepia(0.08);
     }
   </style>
 </head>
@@ -428,10 +442,10 @@
               </span>
               <div class="min-w-0">
                 <h2 id="lecture-title" class="text-[14.5px] font-bold text-[#1e293b] truncate">
-                  Class 11 | Chemical Thermodynamics — Concept &amp; Numericals
+                  Class 11 | Chemical Thermodynamics — Enthalpy, First Law &amp; Gases
                 </h2>
                 <p id="lecture-subtitle" class="text-[11.5px] text-slate-500 truncate">
-                  Faculty: <span id="faculty-name" class="font-medium text-slate-700">Munil Sir</span> • Live Telecast: Near Zudio Store • Narayana South Hub
+                  Faculty: <span id="faculty-name" class="font-medium text-slate-700">Roshni Ma'am</span> • Live Telecast: Near Zudio Store • Narayana South Hub
                 </p>
               </div>
             </div>
@@ -455,15 +469,22 @@
             <div id="player-col" class="xl:col-span-8 self-start flex flex-col bg-[#080c14] rounded-[6px] overflow-hidden border border-[#dce3ec] relative group">
               <div id="video-stage" class="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
 
-                <!-- YouTube Iframe Container with Top + Bottom Crop -->
-                <div id="yt-player-container" class="w-full h-full relative overflow-hidden pointer-events-none">
-                  <iframe id="stealth-iframe"
-                    src="about:blank"
-                    class="w-[104%] h-[118%] absolute -top-[5.5%] -left-[2%] border-0 pointer-events-none transition-all duration-300"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowfullscreen>
-                  </iframe>
+                <!-- Strict 16:9 Aspect-Locked Frame so masks stay pixel-locked on any monitor -->
+                <div id="video-aspect-box" class="relative w-full h-full overflow-hidden">
+                  <!-- YouTube Iframe Container with Crop -->
+                  <div id="yt-player-container" class="w-full h-full relative overflow-hidden pointer-events-none transition-[filter] duration-200">
+                    <iframe id="stealth-iframe"
+                      src="about:blank"
+                      class="w-[102%] h-[113%] absolute -top-[1.5%] -left-[1%] border-0 pointer-events-none transition-all duration-300"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowfullscreen>
+                    </iframe>
+                  </div>
+
+                  <!-- LearnoHub Slide Masks (Top-Right Elephant Sign + Bottom Socials Guard) -->
+                  <div id="learnohub-elephant-mask" class="absolute top-[0.6%] right-[0.4%] w-[9.8%] h-[13.2%] bg-white rounded-tr-[6px] z-[12] pointer-events-none"></div>
+                  <div id="learnohub-socials-mask" class="absolute bottom-0 left-0 right-0 h-[3.2%] bg-white z-[12] pointer-events-none"></div>
                 </div>
 
                 <!-- Transparent Click Shield + Top Edge Mask (Prevents YouTube native hover titles/menus/watermark) -->
@@ -493,10 +514,10 @@
                     <span id="cover-status-pill">Narayana Live Telecast Ready</span>
                   </div>
                   <h3 id="cover-title" class="text-white font-bold text-[15px] sm:text-[16px] max-w-md leading-snug">
-                    Class 11 | Chemical Thermodynamics — Concept &amp; Numericals
+                    Class 11 | Chemical Thermodynamics — Enthalpy, First Law &amp; Gases
                   </h3>
                   <p id="cover-subtitle" class="text-slate-300 text-[11.5px] mt-1 mb-4">
-                    Batch N61J D2P • Faculty: Munil Sir • Near Zudio Store
+                    Batch N61J D2P • Faculty: Roshni Ma'am • Near Zudio Store
                   </p>
                   <button type="button" id="cover-action-btn"
                     class="px-5 py-2.5 rounded-[5px] bg-[#0076be] hover:bg-[#0064a3] text-white text-[12.5px] font-semibold shadow-md transition flex items-center gap-2">
@@ -513,7 +534,48 @@
                     </span>
                     <span id="hud-stream-name" class="text-white text-[11.5px] font-medium drop-shadow">Narayana Classroom HD • N61J D2P</span>
                   </div>
-                  <span id="hud-faculty" class="text-white/85 text-[11px] font-mono drop-shadow">MUNIL SIR</span>
+                  <span id="hud-faculty" class="text-white/85 text-[11px] font-mono drop-shadow">ROSHNI MA'AM</span>
+                </div>
+
+                <!-- Chapters / Topic Index Overlay Drawer (Toggled via Chapters button or C) -->
+                <div id="chapters-drawer" class="hidden absolute top-11 left-3 bottom-14 w-72 max-w-[85%] bg-[#0b1322]/95 backdrop-blur-md border border-white/15 rounded-[6px] shadow-2xl z-[28] flex flex-col overflow-hidden text-white">
+                  <div class="px-3 py-2.5 border-b border-white/10 flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Lecture Topics</span>
+                    <button onclick="toggleChaptersDrawer(false)" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+                  </div>
+                  <div id="chapters-list" class="flex-1 overflow-y-auto p-1.5 space-y-1 text-[11.5px]"></div>
+                </div>
+
+                <!-- Thermodynamics Formula Sheet & Class Notes Drawer (Toggled via Notes button or N) -->
+                <div id="notes-drawer" class="hidden absolute top-11 right-3 bottom-14 w-80 max-w-[90%] bg-[#0b1322]/95 backdrop-blur-md border border-white/15 rounded-[6px] shadow-2xl z-[28] flex flex-col overflow-hidden text-white">
+                  <div class="px-3 py-2.5 border-b border-white/10 flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Formula Sheet &amp; Notes</span>
+                    <button onclick="toggleNotesDrawer(false)" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+                  </div>
+                  <div class="flex-1 overflow-y-auto p-3 space-y-3 text-[11.5px]">
+                    <div class="space-y-1.5 bg-white/5 border border-white/10 rounded p-2.5">
+                      <div class="text-[10px] font-bold uppercase text-sky-300 tracking-wide">Key Thermodynamics Formulas</div>
+                      <div class="font-mono text-[11px] text-slate-200 space-y-1">
+                        <div>• First Law: <span class="text-amber-300">ΔU = q + w</span></div>
+                        <div>• PV Work: <span class="text-amber-300">w = -P<sub>ext</sub> ΔV</span></div>
+                        <div>• Reversible Iso: <span class="text-amber-300">w = -2.303 nRT log(V₂/V₁)</span></div>
+                        <div>• Enthalpy: <span class="text-amber-300">H = U + PV</span></div>
+                        <div>• Gas Reaction: <span class="text-amber-300">ΔH = ΔU + Δn<sub>g</sub>RT</span></div>
+                        <div>• Ideal Gas: <span class="text-amber-300">PV<sub>A</sub> = n<sub>A</sub>RT, Δn<sub>g</sub> = n<sub>B</sub> - n<sub>A</sub></span></div>
+                        <div>• Heat Capacity: <span class="text-amber-300">C<sub>p</sub> - C<sub>v</sub> = R</span></div>
+                        <div>• Gibbs: <span class="text-amber-300">ΔG = ΔH - TΔS</span> (&lt; 0 spontaneous)</div>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold uppercase text-slate-400">My Quick Notes (Auto-Saved)</span>
+                        <span id="notes-saved-badge" class="text-[9.5px] text-emerald-400 opacity-0 transition-opacity">Saved</span>
+                      </div>
+                      <textarea id="lecture-notes-input" rows="5" placeholder="Jot derivations, numerical values, or doubts here..."
+                        oninput="saveLectureNotes()"
+                        class="w-full bg-black/50 border border-white/15 rounded p-2 text-[11.5px] text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 select-text"></textarea>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Bottom Stealth Controls Bar (Timeline hidden unless toggled via button) -->
@@ -567,8 +629,23 @@
                       </div>
                     </div>
 
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2">
                       <span id="stealth-clock" class="hidden md:inline text-[10.5px] font-mono text-slate-400">HD 1080p</span>
+
+                      <button id="btn-toggle-chapters" onclick="toggleChaptersDrawer()" title="Lecture Chapters (C)"
+                        class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-slate-200 text-[10.5px] font-medium transition">
+                        Topics
+                      </button>
+
+                      <button id="btn-toggle-notes" onclick="toggleNotesDrawer()" title="Formulas & Notes (N)"
+                        class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-slate-200 text-[10.5px] font-medium transition">
+                        Notes
+                      </button>
+
+                      <button id="btn-toggle-dim" onclick="toggleSlideDimmer()" title="Eye-Comfort Slide Dimmer (D)"
+                        class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-slate-200 text-[10.5px] font-medium transition">
+                        Dim
+                      </button>
 
                       <button id="btn-toggle-timeline" onclick="toggleTimelineDrawer()" title="Show / Hide Seek Timeline (T)"
                         class="p-1 rounded hover:bg-white/10 text-slate-300 hover:text-white transition" aria-label="Toggle Seek Bar">
@@ -720,15 +797,33 @@
 
       <div class="mt-4 space-y-3">
         <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">Saved Lectures</label>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" onclick="loadPresetInModal('aL2geklWQdU')" class="w-full text-left px-2.5 py-2 rounded-[4px] border border-[#dce3ec] hover:border-[#0076be] hover:bg-[#f8fbff] text-xs transition flex items-center justify-between">
+              <span class="font-semibold text-slate-800 truncate">CHEM • Thermodynamics &amp; Enthalpy (Roshni Ma'am)</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#eaf4fc] text-[#0076be] font-bold shrink-0">Current</span>
+            </button>
+            <button type="button" onclick="loadPresetInModal('Rm918k-WM4U')" class="w-full text-left px-2.5 py-2 rounded-[4px] border border-[#dce3ec] hover:border-[#0076be] hover:bg-[#f8fbff] text-xs transition flex items-center justify-between">
+              <span class="font-medium text-slate-700 truncate">CHEM • Chemical Thermodynamics (Munil Sir)</span>
+              <span class="text-[10px] text-slate-400 shrink-0">2:30:31</span>
+            </button>
+            <button type="button" onclick="loadPresetInModal('D1vABNGZM5c')" class="w-full text-left px-2.5 py-2 rounded-[4px] border border-[#dce3ec] hover:border-[#0076be] hover:bg-[#f8fbff] text-xs transition flex items-center justify-between">
+              <span class="font-medium text-slate-700 truncate">PHY • Work, Energy and Power (Munil Sir)</span>
+              <span class="text-[10px] text-slate-400 shrink-0">1:27:12</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Stream Source URL / ID</label>
-          <input type="text" id="custom-video-input" placeholder="e.g. Rm918k-WM4U or https://youtu.be/..."
+          <input type="text" id="custom-video-input" placeholder="e.g. aL2geklWQdU or https://youtu.be/..."
             class="w-full text-xs p-2.5 border border-slate-300 rounded-[4px] focus:ring-1 focus:ring-[#0076be] focus:border-[#0076be] focus:outline-none">
         </div>
 
         <div class="grid grid-cols-3 gap-2">
           <div class="col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Lecture Title</label>
-            <input type="text" id="custom-title-input" placeholder="Class 11 | Chemical Thermodynamics — Concept & Numericals"
+            <input type="text" id="custom-title-input" placeholder="Class 11 | Chemical Thermodynamics — Enthalpy, First Law & Gases"
               class="w-full text-xs p-2.5 border border-slate-300 rounded-[4px] focus:ring-1 focus:ring-[#0076be] focus:outline-none">
           </div>
           <div>
@@ -745,23 +840,30 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Faculty Name</label>
-            <input type="text" id="custom-faculty-input" placeholder="Munil Sir"
+            <input type="text" id="custom-faculty-input" placeholder="Roshni Ma'am"
               class="w-full text-xs p-2.5 border border-slate-300 rounded-[4px] focus:ring-1 focus:ring-[#0076be] focus:outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Frame Edge Mask</label>
             <select id="crop-level-select" onchange="applyCropLevel(this.value)" class="w-full text-xs p-2.5 border border-slate-300 rounded-[4px] bg-white focus:outline-none">
-              <option value="crop-max" selected>Maximum Mask</option>
+              <option value="crop-learnohub" selected>Slide Mask (Hides Socials)</option>
+              <option value="crop-max">Maximum Mask</option>
               <option value="crop-enhanced">Enhanced Mask</option>
               <option value="crop-normal">Zero Mask</option>
             </select>
           </div>
         </div>
 
+        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+          <input type="checkbox" id="custom-mask-learnohub" class="rounded border-slate-300 text-[#0076be] focus:ring-[#0076be]" checked>
+          <span>Hide top-right elephant logo &amp; bottom socials bar</span>
+        </label>
+
         <div class="text-[11px] text-slate-500 bg-[#f8fafc] p-2.5 rounded-[4px] border border-[#e6ebf1]">
-          Shortcuts: <kbd class="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-mono text-[10px]">Ctrl+Shift+K</kbd> Switcher •
-          <kbd class="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-mono text-[10px]">Esc</kbd> Pause Break •
-          <kbd class="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-mono text-[10px]">Space</kbd> Play/Pause
+          Shortcuts: <kbd class="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-mono text-[10px]">C</kbd> Topics •
+          <kbd class="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-mono text-[10px]">N</kbd> Notes •
+          <kbd class="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-mono text-[10px]">D</kbd> Dim •
+          <kbd class="px-1.5 py-0.5 bg-white rounded border border-slate-200 font-mono text-[10px]">T</kbd> Timeline
         </div>
       </div>
 
@@ -778,15 +880,76 @@
 
   <!-- ================= PORTAL ENGINE ================= -->
   <script>
-    const STORAGE_KEY = 'narayana_ntsc_portal_v3';
+    const STORAGE_KEY = 'narayana_ntsc_portal_v4';
+    const PROGRESS_STORAGE_KEY = 'narayana_video_progress_v1';
+    const NOTES_STORAGE_KEY = 'narayana_lecture_notes_v1';
 
-    const DEFAULT_STATE = {
-      videoId: 'Rm918k-WM4U',
-      title: 'Class 11 | Chemical Thermodynamics — Concept & Numericals',
-      subject: 'CHEM',
-      faculty: 'Munil Sir',
-      crop: 'crop-max'
+    const PRESET_LECTURES = {
+      aL2geklWQdU: {
+        videoId: 'aL2geklWQdU',
+        title: 'Class 11 | Chemical Thermodynamics — Enthalpy, First Law & Gases',
+        subject: 'CHEM',
+        faculty: "Roshni Ma'am",
+        crop: 'crop-learnohub',
+        maskLearnoHub: true,
+        duration: 7944,
+        defaultStart: 3628
+      },
+      'Rm918k-WM4U': {
+        videoId: 'Rm918k-WM4U',
+        title: 'Class 11 | Chemical Thermodynamics — Concept & Numericals',
+        subject: 'CHEM',
+        faculty: 'Munil Sir',
+        crop: 'crop-max',
+        maskLearnoHub: false,
+        duration: 9031,
+        defaultStart: 1842
+      },
+      D1vABNGZM5c: {
+        videoId: 'D1vABNGZM5c',
+        title: 'Class 11 | Work, Energy and Power — Mechanics Revision',
+        subject: 'PHY',
+        faculty: 'Munil Sir',
+        crop: 'crop-max',
+        maskLearnoHub: false,
+        duration: 5232,
+        defaultStart: 2526
+      }
     };
+
+    const VIDEO_CHAPTERS = {
+      aL2geklWQdU: [
+        { time: 0, label: '0:00 — Introduction & Scope' },
+        { time: 390, label: '6:30 — System & Surroundings' },
+        { time: 477, label: '7:57 — Types of Systems' },
+        { time: 777, label: '12:57 — State vs Path Functions' },
+        { time: 936, label: '15:36 — Internal Energy (U)' },
+        { time: 1749, label: '29:09 — Pressure, Volume & Work' },
+        { time: 2360, label: '39:20 — Reversible vs Irreversible' },
+        { time: 2888, label: '48:08 — Free Expansion of Gas' },
+        { time: 3045, label: '50:45 — First Law Equation (ΔU = q + w)' },
+        { time: 3358, label: '55:58 — Enthalpy (H = U + PV)' },
+        { time: 3573, label: '59:33 — Relation: ΔH & ΔU' },
+        { time: 3628, label: '1:00:28 — Enthalpy: New Formula (Gases)' },
+        { time: 3777, label: '1:02:57 — Numerical Example 2' },
+        { time: 3965, label: '1:06:05 — Extensive & Intensive Properties' },
+        { time: 4079, label: '1:07:59 — Heat Capacity & Specific Heat' }
+      ],
+      'Rm918k-WM4U': [
+        { time: 0, label: '0:00 — Basics: System & Surrounding' },
+        { time: 1800, label: '30:00 — First Law & Work Sign Convention' },
+        { time: 3600, label: '1:00:00 — Enthalpy & Hess’s Law' },
+        { time: 5400, label: '1:30:00 — Entropy & Gibbs Free Energy' }
+      ],
+      D1vABNGZM5c: [
+        { time: 0, label: '0:00 — Work Done by Constant & Variable Force' },
+        { time: 1500, label: '25:00 — Work-Energy Theorem' },
+        { time: 2526, label: '42:06 — Conservative Forces & Potential Energy' },
+        { time: 3900, label: '1:05:00 — Power & Vertical Circular Motion' }
+      ]
+    };
+
+    const DEFAULT_STATE = { ...PRESET_LECTURES.aL2geklWQdU };
 
     let portalConfig = loadConfig();
     let activeNav = 'current-classes';
@@ -794,15 +957,37 @@
     let hasJoinedStream = false;
     let isMuted = false;
     let isTheater = false;
-    let secretCurrentTime = 1842;
-    let secretTotalDuration = 9031;
+    let secretCurrentTime = getSavedProgress(portalConfig.videoId, portalConfig.defaultStart || 0);
+    let secretTotalDuration = portalConfig.duration || 7944;
     let isBreakActive = false;
     let breakTimer = 222;
     let breakInterval = null;
     let doubtTimeout = null;
     let coverRevealTimeout = null;
+    let isSlideDimmed = false;
 
     const TOPIC_CHATS = {
+      learnohub_thermo: {
+        notice: 'Ask doubts on Enthalpy (ΔH = ΔU + Δn<sub>g</sub>RT), Ideal Gas PV = nRT &amp; First Law here.',
+        chips: [
+          { label: 'Clear ma’am', msg: "Clear ma'am, understood!" },
+          { label: 'Wait to copy', msg: "Ma'am please wait 30 sec to copy the derivation" },
+          { label: 'n_A vs n_B?', msg: "Ma'am n_A is gaseous reactants and n_B is gaseous products right?" },
+          { label: 'Constant P?', msg: "Ma'am this ΔH = ΔU + Δn_gRT applies only at constant pressure & T right?" }
+        ],
+        doubts: [
+          { name: 'Aarav Sharma', msg: "Ma'am in PV_A = n_A RT, do we ignore solids and liquids while taking Δn_g?" },
+          { name: 'Priya Patel', msg: "Clear ma'am! Substituting PΔV = (n_B - n_A)RT into ΔH = ΔU + PΔV makes sense" },
+          { name: 'Rohan Verma', msg: "Ma'am why is enthalpy a state function even though heat q is a path function?" },
+          { name: 'Ananya Iyer', msg: "Ma'am please pause 20 sec so we can write the ideal gas equations from slide" },
+          { name: 'Vivek Mishra', msg: "Ma'am if Δn_g = 0 for a gaseous reaction, then ΔH equals ΔU right?" },
+          { name: 'Sneha Reddy', msg: "Crystal clear ma'am! Difference between intensive & extensive properties noted" },
+          { name: 'Aditya Chauhan', msg: "Ma'am in IUPAC convention, work done on the gas is +P_ext(V_i - V_f)?" },
+          { name: 'Tanvi Kulkarni', msg: "Ma'am why does internal energy U depend only on temperature for an ideal gas?" },
+          { name: 'Harsh Vardhan', msg: "Understood ma'am, at constant volume q_v = ΔU and at constant pressure q_p = ΔH" },
+          { name: 'Kavya Nair', msg: "Ma'am can you solve one NCERT numerical using ΔH = ΔU + Δn_gRT next?" }
+        ]
+      },
       thermo: {
         notice: 'Ask doubts on First Law, Enthalpy (ΔH = ΔU + Δn<sub>g</sub>RT), Hess’s Law &amp; Entropy here.',
         chips: [
@@ -906,6 +1091,9 @@
     function getActiveTopicChat() {
       const id = portalConfig.videoId;
       const t = (portalConfig.title || '').toLowerCase();
+      if (id === 'aL2geklWQdU' || portalConfig.maskLearnoHub) {
+        return TOPIC_CHATS.learnohub_thermo;
+      }
       if (id === 'Rm918k-WM4U' || t.includes('thermo') || t.includes('enthalpy') || t.includes('entropy')) {
         return TOPIC_CHATS.thermo;
       }
@@ -913,6 +1101,22 @@
         return TOPIC_CHATS.physics_wep;
       }
       return TOPIC_CHATS[portalConfig.subject] || TOPIC_CHATS.CHEM;
+    }
+
+    function getSavedProgress(videoId, fallbackSec = 0) {
+      try {
+        const map = JSON.parse(localStorage.getItem(PROGRESS_STORAGE_KEY) || '{}');
+        if (typeof map[videoId] === 'number' && map[videoId] >= 0) return map[videoId];
+      } catch (_) {}
+      return fallbackSec;
+    }
+
+    function saveProgress(videoId, sec) {
+      try {
+        const map = JSON.parse(localStorage.getItem(PROGRESS_STORAGE_KEY) || '{}');
+        map[videoId] = Math.floor(sec);
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(map));
+      } catch (_) {}
     }
 
     function loadConfig() {
@@ -929,6 +1133,99 @@
       } catch (_) {}
     }
 
+    function updateLearnoHubMasks() {
+      const show = Boolean(portalConfig.maskLearnoHub);
+      const elMask = document.getElementById('learnohub-elephant-mask');
+      const socMask = document.getElementById('learnohub-socials-mask');
+      if (elMask) elMask.classList.toggle('hidden', !show);
+      if (socMask) socMask.classList.toggle('hidden', !show);
+    }
+
+    function renderChaptersList() {
+      const list = document.getElementById('chapters-list');
+      if (!list) return;
+      const chapters = VIDEO_CHAPTERS[portalConfig.videoId] || [
+        { time: 0, label: '0:00 — Start of Lecture' }
+      ];
+      list.innerHTML = chapters.map(ch => `
+        <button type="button" onclick="jumpToChapter(${ch.time})"
+          class="w-full text-left px-2.5 py-2 rounded-[4px] hover:bg-white/10 transition flex items-center justify-between gap-2 ${Math.abs(secretCurrentTime - ch.time) < 90 ? 'bg-[#0076be]/35 border border-sky-400/40 text-sky-200 font-semibold' : 'text-slate-200'}">
+          <span class="truncate">${escapeHtml(ch.label)}</span>
+          <span class="text-[10px] text-sky-400 shrink-0">Jump →</span>
+        </button>
+      `).join('');
+    }
+
+    function jumpToChapter(sec) {
+      secretCurrentTime = sec;
+      saveProgress(portalConfig.videoId, sec);
+      updateSecretPip();
+      sendIframeCommand('seekTo', [sec, true]);
+      renderChaptersList();
+      toggleChaptersDrawer(false);
+    }
+
+    function toggleChaptersDrawer(force) {
+      const drawer = document.getElementById('chapters-drawer');
+      const btn = document.getElementById('btn-toggle-chapters');
+      const open = typeof force === 'boolean' ? force : drawer.classList.contains('hidden');
+      if (open) {
+        toggleNotesDrawer(false);
+        renderChaptersList();
+      }
+      drawer.classList.toggle('hidden', !open);
+      btn.classList.toggle('bg-[#0076be]', open);
+      btn.classList.toggle('text-white', open);
+    }
+
+    function toggleNotesDrawer(force) {
+      const drawer = document.getElementById('notes-drawer');
+      const btn = document.getElementById('btn-toggle-notes');
+      const open = typeof force === 'boolean' ? force : drawer.classList.contains('hidden');
+      if (open) {
+        toggleChaptersDrawer(false);
+        loadLectureNotes();
+      }
+      drawer.classList.toggle('hidden', !open);
+      btn.classList.toggle('bg-emerald-600', open);
+      btn.classList.toggle('text-white', open);
+    }
+
+    function loadLectureNotes() {
+      const input = document.getElementById('lecture-notes-input');
+      if (!input) return;
+      try {
+        const notesMap = JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || '{}');
+        input.value = notesMap[portalConfig.videoId] || '';
+      } catch (_) {}
+    }
+
+    function saveLectureNotes() {
+      const input = document.getElementById('lecture-notes-input');
+      if (!input) return;
+      try {
+        const notesMap = JSON.parse(localStorage.getItem(NOTES_STORAGE_KEY) || '{}');
+        notesMap[portalConfig.videoId] = input.value;
+        localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notesMap));
+        const badge = document.getElementById('notes-saved-badge');
+        if (badge) {
+          badge.classList.remove('opacity-0');
+          setTimeout(() => badge.classList.add('opacity-0'), 1200);
+        }
+      } catch (_) {}
+    }
+
+    function toggleSlideDimmer() {
+      isSlideDimmed = !isSlideDimmed;
+      const container = document.getElementById('yt-player-container');
+      const btn = document.getElementById('btn-toggle-dim');
+      if (container) container.classList.toggle('slide-dimmed', isSlideDimmed);
+      if (btn) {
+        btn.classList.toggle('bg-amber-500', isSlideDimmed);
+        btn.classList.toggle('text-black', isSlideDimmed);
+      }
+    }
+
     function applyConfigToDOM() {
       document.getElementById('lecture-title').textContent = portalConfig.title;
       document.getElementById('cover-title').textContent = portalConfig.title;
@@ -937,12 +1234,18 @@
       document.getElementById('hud-faculty').textContent = portalConfig.faculty.toUpperCase();
       document.getElementById('cover-subtitle').textContent = `Batch N61J D2P • Faculty: ${portalConfig.faculty} • Near Zudio Store`;
 
+      secretCurrentTime = getSavedProgress(portalConfig.videoId, portalConfig.defaultStart || 0);
+      secretTotalDuration = portalConfig.duration || 7944;
+
       // Auto-start muted in full-viewport mode so switching back or opening plays right away
       hasJoinedStream = true;
       isMuted = true;
       const iframe = document.getElementById('stealth-iframe');
-      iframe.src = buildYouTubeEmbedUrl(portalConfig.videoId, true, true);
+      iframe.src = buildYouTubeEmbedUrl(portalConfig.videoId, true, true, secretCurrentTime);
       applyCropLevel(portalConfig.crop);
+      updateLearnoHubMasks();
+      renderChaptersList();
+      loadLectureNotes();
       document.getElementById('crop-level-select').value = portalConfig.crop;
       document.getElementById('btn-volume').style.opacity = '0.4';
       setPlayStateUI(true);
@@ -954,11 +1257,12 @@
       }, 1200);
     }
 
-    function buildYouTubeEmbedUrl(videoId, autoplay, muted = false) {
+    function buildYouTubeEmbedUrl(videoId, autoplay, muted = false, startSec = 0) {
       const origin = window.location.origin && window.location.origin !== 'null'
         ? `&origin=${encodeURIComponent(window.location.origin)}`
         : '';
-      return `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1${autoplay ? '&autoplay=1' : ''}${muted ? '&mute=1' : ''}${origin}`;
+      const startParam = startSec > 0 ? `&start=${Math.floor(startSec)}` : '';
+      return `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1${autoplay ? '&autoplay=1' : ''}${muted ? '&mute=1' : ''}${startParam}${origin}`;
     }
 
     // Listen for real duration/time info from YouTube IFrame API
@@ -1008,6 +1312,9 @@
         if (isPlaying && !isBreakActive && secretCurrentTime < secretTotalDuration) {
           secretCurrentTime += 1;
           updateSecretPip();
+          if (secretCurrentTime % 5 === 0) {
+            saveProgress(portalConfig.videoId, secretCurrentTime);
+          }
         }
       }, 1000);
     }
@@ -1251,17 +1558,24 @@
           <div class="space-y-3 text-xs">
             <div class="border border-[#e6ebf1] rounded-[6px] p-3.5 flex items-center justify-between gap-3">
               <div>
-                <div class="font-bold text-slate-800 text-sm">Laws of Motion &amp; Friction (Lecture 07)</div>
-                <div class="text-slate-500 mt-0.5">Physics • Munil Sir • Duration: 1h 24m</div>
+                <div class="font-bold text-slate-800 text-sm">Chemical Thermodynamics — Enthalpy, First Law &amp; Gases</div>
+                <div class="text-slate-500 mt-0.5">Chemistry • Roshni Ma'am • Duration: 2h 12m</div>
               </div>
-              <button onclick="navigateTo('current-classes')" class="px-3 py-1.5 bg-[#eaf4fc] text-[#0076be] font-semibold rounded-[4px] hover:bg-[#d8ecfa]">Watch</button>
+              <button onclick="switchLectureById('aL2geklWQdU')" class="px-3 py-1.5 bg-[#eaf4fc] text-[#0076be] font-semibold rounded-[4px] hover:bg-[#d8ecfa]">Watch</button>
             </div>
             <div class="border border-[#e6ebf1] rounded-[6px] p-3.5 flex items-center justify-between gap-3">
               <div>
-                <div class="font-bold text-slate-800 text-sm">Atomic Structure &amp; Quantum Numbers</div>
-                <div class="text-slate-500 mt-0.5">Chemistry • Dr. R.K. Sharma • Duration: 1h 18m</div>
+                <div class="font-bold text-slate-800 text-sm">Chemical Thermodynamics — Concept &amp; Numericals</div>
+                <div class="text-slate-500 mt-0.5">Chemistry • Munil Sir • Duration: 2h 30m</div>
               </div>
-              <button onclick="navigateTo('current-classes')" class="px-3 py-1.5 bg-[#eaf4fc] text-[#0076be] font-semibold rounded-[4px] hover:bg-[#d8ecfa]">Watch</button>
+              <button onclick="switchLectureById('Rm918k-WM4U')" class="px-3 py-1.5 bg-[#eaf4fc] text-[#0076be] font-semibold rounded-[4px] hover:bg-[#d8ecfa]">Watch</button>
+            </div>
+            <div class="border border-[#e6ebf1] rounded-[6px] p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-slate-800 text-sm">Work, Energy and Power — Mechanics Revision</div>
+                <div class="text-slate-500 mt-0.5">Physics • Munil Sir • Duration: 1h 27m</div>
+              </div>
+              <button onclick="switchLectureById('D1vABNGZM5c')" class="px-3 py-1.5 bg-[#eaf4fc] text-[#0076be] font-semibold rounded-[4px] hover:bg-[#d8ecfa]">Watch</button>
             </div>
           </div>`;
       } else if (view === 'exam-hall' || view === 'exam-calendar') {
@@ -1589,13 +1903,33 @@
       }, 1000);
     }
 
-    // Injector Modal
+    // Injector Modal + Presets
+    function loadPresetInModal(id) {
+      const p = PRESET_LECTURES[id];
+      if (!p) return;
+      document.getElementById('custom-video-input').value = p.videoId;
+      document.getElementById('custom-title-input').value = p.title;
+      document.getElementById('custom-subject-input').value = p.subject;
+      document.getElementById('custom-faculty-input').value = p.faculty;
+      document.getElementById('crop-level-select').value = p.crop;
+      document.getElementById('custom-mask-learnohub').checked = Boolean(p.maskLearnoHub);
+    }
+
+    function switchLectureById(id) {
+      const p = PRESET_LECTURES[id];
+      if (!p) return;
+      portalConfig = { ...p };
+      saveConfig();
+      applyLectureSwitch(portalConfig);
+    }
+
     function openInjectorModal() {
       document.getElementById('custom-video-input').value = portalConfig.videoId;
       document.getElementById('custom-title-input').value = portalConfig.title;
       document.getElementById('custom-subject-input').value = portalConfig.subject;
       document.getElementById('custom-faculty-input').value = portalConfig.faculty;
       document.getElementById('crop-level-select').value = portalConfig.crop;
+      document.getElementById('custom-mask-learnohub').checked = Boolean(portalConfig.maskLearnoHub);
       document.getElementById('injector-modal').classList.remove('hidden');
       document.getElementById('custom-video-input').focus();
     }
@@ -1610,6 +1944,7 @@
       const subject = document.getElementById('custom-subject-input').value;
       const faculty = document.getElementById('custom-faculty-input').value.trim();
       const crop = document.getElementById('crop-level-select').value;
+      const maskLearnoHub = document.getElementById('custom-mask-learnohub').checked;
 
       const videoId = extractYouTubeID(rawUrl);
       if (!videoId) {
@@ -1617,40 +1952,58 @@
         return;
       }
 
+      const preset = PRESET_LECTURES[videoId] || {};
       portalConfig.videoId = videoId;
       if (title) portalConfig.title = title;
       if (subject) portalConfig.subject = subject;
       if (faculty) portalConfig.faculty = faculty;
       portalConfig.crop = crop;
+      portalConfig.maskLearnoHub = maskLearnoHub;
+      portalConfig.duration = preset.duration || portalConfig.duration || 7944;
+      portalConfig.defaultStart = preset.defaultStart || 0;
       saveConfig();
 
+      applyLectureSwitch(portalConfig);
+      closeInjectorModal();
+    }
+
+    function applyLectureSwitch(cfg) {
       hasJoinedStream = true;
       isMuted = false;
+      secretCurrentTime = getSavedProgress(cfg.videoId, cfg.defaultStart || 0);
+      secretTotalDuration = cfg.duration || 7944;
+
       document.getElementById('btn-volume').style.opacity = '1';
       document.getElementById('sound-fs-pill').classList.add('hidden');
-      document.getElementById('lecture-title').textContent = portalConfig.title;
-      document.getElementById('cover-title').textContent = portalConfig.title;
-      document.getElementById('subject-badge').textContent = portalConfig.subject;
-      document.getElementById('faculty-name').textContent = portalConfig.faculty;
-      document.getElementById('hud-faculty').textContent = portalConfig.faculty.toUpperCase();
-      document.getElementById('cover-subtitle').textContent = `Batch N61J D2P • Faculty: ${portalConfig.faculty} • Near Zudio Store`;
+      document.getElementById('lecture-title').textContent = cfg.title;
+      document.getElementById('cover-title').textContent = cfg.title;
+      document.getElementById('subject-badge').textContent = cfg.subject;
+      document.getElementById('faculty-name').textContent = cfg.faculty;
+      document.getElementById('hud-faculty').textContent = cfg.faculty.toUpperCase();
+      document.getElementById('cover-subtitle').textContent = `Batch N61J D2P • Faculty: ${cfg.faculty} • Near Zudio Store`;
 
       const iframe = document.getElementById('stealth-iframe');
-      iframe.src = buildYouTubeEmbedUrl(videoId, true);
-      applyCropLevel(crop);
+      iframe.src = buildYouTubeEmbedUrl(cfg.videoId, true, false, secretCurrentTime);
+      applyCropLevel(cfg.crop);
+      updateLearnoHubMasks();
+      renderChaptersList();
+      loadLectureNotes();
+      updateSecretPip();
       setPlayStateUI(true);
       showConnectingShield(3600);
       refreshDoubtsForTopic();
       scheduleNextDoubt();
 
       navigateTo('current-classes');
-      closeInjectorModal();
+      enterVideoFullscreen();
     }
 
     function applyCropLevel(level) {
       const iframe = document.getElementById('stealth-iframe');
       if (!iframe) return;
-      if (level === 'crop-max') {
+      if (level === 'crop-learnohub') {
+        iframe.className = 'w-[102%] h-[113%] absolute -top-[1.5%] -left-[1%] border-0 pointer-events-none transition-all duration-300';
+      } else if (level === 'crop-max') {
         iframe.className = 'w-[104%] h-[118%] absolute -top-[5.5%] -left-[2%] border-0 pointer-events-none transition-all duration-300';
       } else if (level === 'crop-enhanced') {
         iframe.className = 'w-[103%] h-[114%] absolute -top-[4%] -left-[1.5%] border-0 pointer-events-none transition-all duration-300';
@@ -1714,6 +2067,15 @@
       }
       if (e.key.toLowerCase() === 't' && !typing) {
         toggleTimelineDrawer();
+      }
+      if (e.key.toLowerCase() === 'c' && !typing) {
+        toggleChaptersDrawer();
+      }
+      if (e.key.toLowerCase() === 'n' && !typing) {
+        toggleNotesDrawer();
+      }
+      if (e.key.toLowerCase() === 'd' && !typing) {
+        toggleSlideDimmer();
       }
     });
 
@@ -1801,7 +2163,9 @@
         if (isPlayerFullscreen()) {
           fsIdleTimer = setTimeout(() => {
             const drawerOpen = !document.getElementById('timeline-drawer').classList.contains('hidden');
-            if (isPlayerFullscreen() && !drawerOpen && isPlaying) {
+            const chaptersOpen = !document.getElementById('chapters-drawer').classList.contains('hidden');
+            const notesOpen = !document.getElementById('notes-drawer').classList.contains('hidden');
+            if (isPlayerFullscreen() && !drawerOpen && !chaptersOpen && !notesOpen && isPlaying) {
               bar.classList.add('opacity-0');
             }
           }, 2600);
