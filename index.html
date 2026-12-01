@@ -107,17 +107,23 @@
       transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    /* Zero black gap below video in fullscreen across all aspect ratios */
+    /* Zero black gap below video in fullscreen or auto-cinema mode across all aspect ratios */
+    #player-col.player-cinema-fs,
     #player-col:fullscreen,
     #player-col:-webkit-full-screen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
       width: 100vw !important;
       height: 100vh !important;
       max-width: 100vw !important;
       max-height: 100vh !important;
+      margin: 0 !important;
       border: none !important;
       border-radius: 0 !important;
       background: #000000 !important;
     }
+    #player-col.player-cinema-fs #video-stage,
     #player-col:fullscreen #video-stage,
     #player-col:-webkit-full-screen #video-stage {
       width: 100vw !important;
@@ -452,7 +458,7 @@
                 <!-- YouTube Iframe Container with Top + Bottom Crop -->
                 <div id="yt-player-container" class="w-full h-full relative overflow-hidden pointer-events-none">
                   <iframe id="stealth-iframe"
-                    src="https://www.youtube-nocookie.com/embed/Rm918k-WM4U?enablejsapi=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1"
+                    src="about:blank"
                     class="w-[104%] h-[118%] absolute -top-[5.5%] -left-[2%] border-0 pointer-events-none transition-all duration-300"
                     referrerpolicy="strict-origin-when-cross-origin"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -464,6 +470,13 @@
                 <div id="player-click-shield" onclick="handleShieldClick()" class="absolute inset-0 z-10 cursor-pointer">
                   <div class="absolute top-0 left-0 right-0 h-8 bg-gradient-to-b from-black/70 to-transparent pointer-events-none"></div>
                 </div>
+
+                <!-- Unmute + Native Fullscreen Prompt Pill (Shown only while muted autoplay awaits first click) -->
+                <button id="sound-fs-pill" type="button" onclick="activateAudioAndOSFullscreen()"
+                  class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-[25] px-3.5 py-1.5 rounded-full bg-black/75 hover:bg-black/90 border border-white/25 text-white text-[11px] font-medium shadow-lg flex items-center gap-2 transition cursor-pointer backdrop-blur-xs">
+                  <span class="w-2 h-2 rounded-full bg-[#00e676] animate-pulse"></span>
+                  <span>Click anywhere for Audio &amp; Fullscreen</span>
+                </button>
 
                 <!-- Pre-Join / Connecting / Paused Narayana Stream Cover (Masks YouTube title/play logo) -->
                 <div id="stream-cover" onclick="joinOrResumeStream()"
@@ -695,7 +708,7 @@
   </button>
 
   <!-- ================= STREAM INJECTOR MODAL ================= -->
-  <div id="injector-modal" role="dialog" aria-modal="true" aria-labelledby="injector-modal-title" class="fixed inset-0 bg-black/55 backdrop-blur-[1px] z-50 flex items-center justify-center p-4 hidden">
+  <div id="injector-modal" role="dialog" aria-modal="true" aria-labelledby="injector-modal-title" class="fixed inset-0 bg-black/55 backdrop-blur-[1px] z-[10000] flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-lg max-w-md w-full p-5 shadow-2xl border border-[#e6ebf1]">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2">
@@ -924,17 +937,28 @@
       document.getElementById('hud-faculty').textContent = portalConfig.faculty.toUpperCase();
       document.getElementById('cover-subtitle').textContent = `Batch T8-ADV • Faculty: ${portalConfig.faculty} • Hall 4-B Feed`;
 
+      // Auto-start muted in full-viewport mode so switching back or opening plays right away
+      hasJoinedStream = true;
+      isMuted = true;
       const iframe = document.getElementById('stealth-iframe');
-      iframe.src = buildYouTubeEmbedUrl(portalConfig.videoId, false);
+      iframe.src = buildYouTubeEmbedUrl(portalConfig.videoId, true, true);
       applyCropLevel(portalConfig.crop);
       document.getElementById('crop-level-select').value = portalConfig.crop;
+      document.getElementById('btn-volume').style.opacity = '0.4';
+      setPlayStateUI(true);
+      showConnectingShield(3400);
+      document.getElementById('sound-fs-pill').classList.remove('hidden');
+      setTimeout(() => {
+        const rate = Number(document.getElementById('speed-select').value);
+        sendIframeCommand('setPlaybackRate', [rate]);
+      }, 1200);
     }
 
-    function buildYouTubeEmbedUrl(videoId, autoplay) {
+    function buildYouTubeEmbedUrl(videoId, autoplay, muted = false) {
       const origin = window.location.origin && window.location.origin !== 'null'
         ? `&origin=${encodeURIComponent(window.location.origin)}`
         : '';
-      return `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1${autoplay ? '&autoplay=1' : ''}${origin}`;
+      return `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1${autoplay ? '&autoplay=1' : ''}${muted ? '&mute=1' : ''}${origin}`;
     }
 
     // Listen for real duration/time info from YouTube IFrame API
@@ -1350,8 +1374,69 @@
       }
     }
 
+    let userExitedFullscreen = false;
+    let isExitingFullscreenProgrammatically = false;
+
+    function isPlayerFullscreen() {
+      const container = document.getElementById('player-col');
+      return document.fullscreenElement === container || (container && container.classList.contains('player-cinema-fs'));
+    }
+
+    function enterVideoFullscreen() {
+      const container = document.getElementById('player-col');
+      if (!container || activeNav !== 'current-classes') return;
+      userExitedFullscreen = false;
+      container.classList.add('player-cinema-fs');
+      if (document.fullscreenElement !== container) {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().then(() => container.requestFullscreen().catch(() => {})).catch(() => {});
+        } else {
+          container.requestFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    function exitVideoFullscreen() {
+      const container = document.getElementById('player-col');
+      userExitedFullscreen = true;
+      if (container) container.classList.remove('player-cinema-fs');
+      if (document.fullscreenElement) {
+        isExitingFullscreenProgrammatically = true;
+        document.exitFullscreen().catch(() => {}).finally(() => {
+          setTimeout(() => { isExitingFullscreenProgrammatically = false; }, 100);
+        });
+      }
+    }
+
+    function activateAudioAndOSFullscreen() {
+      if (isMuted) {
+        isMuted = false;
+        sendIframeCommand('unMute');
+        sendIframeCommand('setVolume', [85]);
+        document.getElementById('btn-volume').style.opacity = '1';
+      }
+      document.getElementById('sound-fs-pill').classList.add('hidden');
+      enterVideoFullscreen();
+    }
+
     function handleShieldClick() {
-      togglePlay();
+      if (isMuted && !document.getElementById('sound-fs-pill').classList.contains('hidden')) {
+        activateAudioAndOSFullscreen();
+        return;
+      }
+      if (!isPlayerFullscreen()) {
+        enterVideoFullscreen();
+      } else {
+        togglePlay();
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!isPlayerFullscreen()) {
+        enterVideoFullscreen();
+      } else {
+        exitVideoFullscreen();
+      }
     }
 
     function setPlayStateUI(playing) {
@@ -1408,26 +1493,6 @@
       const isHidden = drawer.classList.toggle('hidden');
       btn.classList.toggle('text-sky-400', !isHidden);
       btn.classList.toggle('bg-white/15', !isHidden);
-    }
-
-    function enterVideoFullscreen() {
-      const container = document.getElementById('player-col');
-      if (container && document.fullscreenElement !== container) {
-        if (document.fullscreenElement) {
-          document.exitFullscreen().then(() => container.requestFullscreen().catch(() => {})).catch(() => {});
-        } else {
-          container.requestFullscreen().catch(() => {});
-        }
-      }
-    }
-
-    function toggleFullscreen() {
-      const container = document.getElementById('player-col');
-      if (document.fullscreenElement !== container) {
-        enterVideoFullscreen();
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
     }
 
     // Scrubber Controls (shown only when timeline drawer is toggled open)
@@ -1560,6 +1625,9 @@
       saveConfig();
 
       hasJoinedStream = true;
+      isMuted = false;
+      document.getElementById('btn-volume').style.opacity = '1';
+      document.getElementById('sound-fs-pill').classList.add('hidden');
       document.getElementById('lecture-title').textContent = portalConfig.title;
       document.getElementById('cover-title').textContent = portalConfig.title;
       document.getElementById('subject-badge').textContent = portalConfig.subject;
@@ -1609,6 +1677,11 @@
           closeInjectorModal();
           return;
         }
+        const playerCol = document.getElementById('player-col');
+        if (playerCol && playerCol.classList.contains('player-cinema-fs') && !document.fullscreenElement) {
+          exitVideoFullscreen();
+          return;
+        }
         if (Date.now() - lastFullscreenExitAt < 350 || document.fullscreenElement) {
           return;
         }
@@ -1644,29 +1717,57 @@
       }
     });
 
-    // Auto-enter video fullscreen on load if permitted, otherwise on first click on the classroom/page
-    let autoFsDone = false;
+    // Auto-enter fullscreen video on open & whenever returning from another website or app
     let lastFullscreenExitAt = 0;
-    function setupAutoFullscreen() {
+    let needsGestureOSFs = true;
+
+    function restoreVideoFullscreenOnReturn() {
+      if (userExitedFullscreen || activeNav !== 'current-classes') return;
+      const modal = document.getElementById('injector-modal');
+      if (modal && !modal.classList.contains('hidden')) return;
       enterVideoFullscreen();
-      document.addEventListener('click', (e) => {
-        if (autoFsDone) return;
+      needsGestureOSFs = true;
+    }
+
+    function setupAutoFullscreen() {
+      // Immediately fill viewport with video on open + try OS fullscreen
+      enterVideoFullscreen();
+
+      const promoteOnGesture = (e) => {
+        if (e.type === 'keydown' && (e.key === 'Escape' || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'k'))) return;
         if (
-          e.target.closest('#injector-modal') ||
-          e.target.closest('#btn-inject-t8') ||
-          e.target.closest('#stream-cover') ||
-          e.target.closest('aside') ||
-          e.target.closest('header') ||
-          e.target.closest('#chat-col') ||
-          e.target.closest('#btn-video-fullscreen')
+          e.target &&
+          e.target.closest &&
+          (
+            e.target.closest('#injector-modal') ||
+            e.target.closest('#btn-inject-t8') ||
+            e.target.closest('#btn-video-fullscreen')
+          )
         ) return;
-        autoFsDone = true;
-        if (!hasJoinedStream) {
-          joinOrResumeStream();
-        } else {
+
+        if (isMuted && !document.getElementById('sound-fs-pill').classList.contains('hidden')) {
+          activateAudioAndOSFullscreen();
+          needsGestureOSFs = false;
+          return;
+        }
+        if (needsGestureOSFs && !userExitedFullscreen && document.fullscreenElement !== document.getElementById('player-col')) {
+          needsGestureOSFs = false;
           enterVideoFullscreen();
         }
-      }, { capture: true });
+      };
+
+      document.addEventListener('click', promoteOnGesture, { capture: true });
+      document.addEventListener('keydown', promoteOnGesture, { capture: true });
+
+      // When user switches back from another browser tab or external app
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          restoreVideoFullscreenOnReturn();
+        }
+      });
+      window.addEventListener('focus', () => {
+        restoreVideoFullscreenOnReturn();
+      });
     }
 
     // Idle-fade controls bar in video fullscreen when timeline drawer is closed
@@ -1677,10 +1778,10 @@
       const wakeBar = () => {
         bar.classList.remove('opacity-0');
         clearTimeout(fsIdleTimer);
-        if (document.fullscreenElement === playerCol) {
+        if (isPlayerFullscreen()) {
           fsIdleTimer = setTimeout(() => {
             const drawerOpen = !document.getElementById('timeline-drawer').classList.contains('hidden');
-            if (document.fullscreenElement === playerCol && !drawerOpen && isPlaying) {
+            if (isPlayerFullscreen() && !drawerOpen && isPlaying) {
               bar.classList.add('opacity-0');
             }
           }, 2600);
@@ -1692,7 +1793,14 @@
         bar.classList.remove('opacity-0');
         if (!document.fullscreenElement) {
           lastFullscreenExitAt = Date.now();
+          // Only treat as explicit exit if tab/window is currently focused (user hit Esc);
+          // if user alt-tabbed away, keep player-cinema-fs & auto-restore on return!
+          if (!isExitingFullscreenProgrammatically && document.visibilityState === 'visible' && document.hasFocus()) {
+            userExitedFullscreen = true;
+            playerCol.classList.remove('player-cinema-fs');
+          }
         } else if (document.fullscreenElement === playerCol) {
+          needsGestureOSFs = false;
           wakeBar();
         }
       });
